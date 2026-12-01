@@ -1,0 +1,258 @@
+"use client";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { CheckIcon, PlusIcon } from "@/components/icons";
+import { ReceiptOverlay } from "@/components/Receipt";
+import { billTotals, initials, lower, settledClaimers, whoLine } from "@/lib/claim";
+import { api, saveCreds } from "@/lib/client/session";
+import { formatMoney } from "@/lib/money";
+import type { BillView, ItemView, PersonView } from "@/lib/types";
+import { ConfirmSheet } from "./ConfirmSheet";
+import { InviteCard } from "./InviteCard";
+import { JoinCard } from "./JoinCard";
+import { SettledScreen } from "./SettledScreen";
+
+type Mutate = (request: () => Promise<BillView>, optimistic?: (b: BillView) => BillView) => Promise<BillView>;
+
+export function ClaimScreen({
+  bill,
+  meId,
+  isHost,
+  setBill,
+  mutate,
+}: {
+  bill: BillView;
+  meId: string | null;
+  isHost: boolean;
+  setBill: (b: BillView) => void;
+  mutate: Mutate;
+}) {
+  const people = useMemo(() => new Map(bill.people.map((p) => [p.id, p])), [bill.people]);
+  const totals = useMemo(() => billTotals(bill), [bill]);
+  const me = meId ? people.get(meId) ?? null : null;
+  const payer = people.get(bill.payerPersonId ?? "");
+  const isPayer = !!me && me.id === bill.payerPersonId;
+  const open = bill.stage === "claim";
+
+  const [toast, setToast] = useState("");
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flash = useCallback((msg: string) => {
+    setToast(msg);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(""), 4500);
+  }, []);
+  const [sheet, setSheet] = useState(false);
+  const [settling, setSettling] = useState(false);
+  const [sheetErr, setSheetErr] = useState("");
+  const [showReceipt, setShowReceipt] = useState(false);
+  const closeSheet = useCallback(() => setSheet(false), [setSheet]);
+  const closeReceipt = useCallback(() => setShowReceipt(false), [setShowReceipt]);
+
+  const patchMe = (json: object) =>
+    mutate(() => api<BillView>(bill.id, `/api/bills/${bill.id}/me`, { method: "PATCH", json }));
+
+  async function toggle(item: ItemView) {
+    if (!me || me.done || !open) return;
+    const mine = item.claimers.includes(me.id);
+    if (!mine) {
+      const settled = settledClaimers(item, people, me.id);
+      if (settled.length) {
+        flash(`${item.name} was already settled by ${settled.join(", ")}. Ask them to tap 'Edit my items' to share it.`);
+        return;
+      }
+    }
+    try {
+      await mutate(
+        () => api<BillView>(bill.id, `/api/bills/${bill.id}/claims`, { json: { itemId: item.id, claimed: !mine } }),
+        (b) => ({
+          ...b,
+          items: b.items.map((i) =>
+            i.id === item.id ? { ...i, claimers: mine ? i.claimers.filter((c) => c !== me.id) : [...i.claimers, me.id] } : i,
+          ),
+        }),
+      );
+    } catch (e) {
+      flash(e instanceof Error ? e.message : "couldn't save that. try again.");
+    }
+  }
+
+  async function settle() {
+    setSettling(true);
+    setSheetErr("");
+    try {
+      await patchMe({ done: true });
+      setSheet(false);
+      window.scrollTo({ top: 0 });
+    } catch (e) {
+      setSheetErr(e instanceof Error ? e.message : "couldn't settle up. try again.");
+    }
+    setSettling(false);
+  }
+
+  // Guests who've settled up get the "send your share" screen.
+  if (me && me.done && !isPayer) {
+    return (
+      <SettledScreen
+        bill={bill}
+        people={people}
+        me={me}
+        total={totals.per[me.id]}
+        onEdit={async () => void (await patchMe({ done: false }))}
+        onSent={async (sent) => void (await patchMe({ sent }))}
+      />
+    );
+  }
+
+  const myItems = me ? bill.items.filter((i) => i.claimers.includes(me.id)) : [];
+  const myTotal = me ? totals.per[me.id] : null;
+  const settledCount = bill.people.filter((p) => p.done).length;
+  const pct = totals.itemsTotalCents ? Math.min(100, (totals.claimedCents / totals.itemsTotalCents) * 100) : 0;
+  const unclaimedCount = totals.unclaimedItemIds.length;
+
+  return (
+    <>
+      <p className="ctx" style={{ marginTop: 6 }}>↳ {lower(bill.name)} · {lower(payer?.name ?? "someone")} paid</p>
+      <h1>Claim your items</h1>
+      {bill.stage === "locked" && <p className="sub">the bill is final. these totals won&apos;t change.</p>}
+
+      {isHost && open && <InviteCard bill={bill} />}
+      {!me && <JoinCard bill={bill} setBill={setBill} />}
+
+      <div className="sum">
+        <div className="sum-card">
+          <span className="small">bill total</span>
+          <span className="big-money">{formatMoney(totals.chargedCents)}</span>
+          <span className="small">incl. tax & tip</span>
+        </div>
+        <div className={"sum-card " + (totals.unclaimedCents > 0 ? "sum-un" : "sum-ok")}>
+          <span className="small">unclaimed</span>
+          <span className="big-money">{formatMoney(totals.unclaimedCents)}</span>
+          <span className="small">
+            {unclaimedCount ? `${unclaimedCount} item${unclaimedCount === 1 ? "" : "s"} left, before tax & tip` : "✓ all claimed"}
+          </span>
+        </div>
+      </div>
+      <div className="progress">
+        <div className="bar" role="progressbar" aria-label="items claimed" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+          <i style={{ width: `${pct}%` }} />
+        </div>
+        <span>{settledCount} of {bill.people.length} settled up</span>
+      </div>
+      {bill.receiptUrl && (
+        <button className="btn-sm" style={{ marginBottom: 14 }} onClick={() => setShowReceipt(true)}>🧾 receipt</button>
+      )}
+
+      <ul className="items" aria-label="items on the bill">
+        {bill.items.map((item) => {
+          const mine = !!me && item.claimers.includes(me.id);
+          const n = item.claimers.length;
+          const firstOther = item.claimers.find((c) => c !== me?.id);
+          const who = whoLine(item, people, me?.id ?? null);
+          return (
+            <li key={item.id}>
+              <button
+                className={"item " + (mine ? "item-mine" : n ? "item-theirs" : "item-open")}
+                aria-pressed={me ? mine : undefined}
+                aria-label={`${item.name}, ${formatMoney(item.priceCents)}, ${who}`}
+                disabled={!me || me.done || !open}
+                onClick={() => toggle(item)}
+              >
+                <span className="item-txt">
+                  <span className="item-nm">{lower(item.name)}</span>
+                  <span className="item-who">{who}</span>
+                </span>
+                <span className="item-price">{formatMoney(item.priceCents)}</span>
+                {mine ? (
+                  <span className="badge badge-mine"><CheckIcon /></span>
+                ) : n ? (
+                  <span className="badge badge-av">{initials(people.get(firstOther!)?.name ?? "?")}</span>
+                ) : (
+                  <span className="badge badge-open"><PlusIcon /></span>
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="card">
+        <h2>the table</h2>
+        {bill.people.map((p: PersonView) => (
+          <div className="ppl" key={p.id}>
+            <span>
+              {lower(p.name)}
+              {p.id === bill.payerPersonId && <span className="small"> · paid the bill</span>}
+              {p.id === me?.id && <span className="small"> (you)</span>}
+            </span>
+            <span className="small">{p.done ? (p.sent ? "✓ sent" : "✓ settled up") : "claiming…"}</span>
+            <span className="price">{formatMoney(totals.per[p.id]?.totalCents ?? 0)}</span>
+          </div>
+        ))}
+        {me && !isHost && (
+          <button className="lnk" onClick={() => saveCreds(bill.id, { personId: undefined, guestToken: undefined })}>
+            not {lower(me.name)}? switch
+          </button>
+        )}
+      </div>
+
+      {isHost && open && (
+        <button
+          className="lnk"
+          onClick={async () => {
+            if (!window.confirm("edit the items? the bill is hidden from everyone until you open it again. claims on items you keep stay put.")) return;
+            try {
+              await mutate(() => api<BillView>(bill.id, `/api/bills/${bill.id}`, { method: "PATCH", json: { stage: "setup" } }));
+            } catch (e) {
+              flash(e instanceof Error ? e.message : "something went wrong.");
+            }
+          }}
+        >
+          ← back to edit the items
+        </button>
+      )}
+
+      {toast && <div className="toast" role="alert">{toast}</div>}
+
+      {me && myTotal && open && (
+        <div className="act">
+          <div>
+            {me.done ? (
+              <div className="card" style={{ margin: 0 }}>
+                <div className="row between">
+                  <span>✓ settled up · your share <b>{formatMoney(myTotal.totalCents)}</b></span>
+                  <button className="btn-sm" onClick={() => patchMe({ done: false }).catch((e) => flash(e.message))}>edit my items</button>
+                </div>
+              </div>
+            ) : myItems.length ? (
+              <button
+                className="btn-acc btn-big"
+                aria-label={`review and settle up, ${myItems.length} item${myItems.length === 1 ? "" : "s"}, ${formatMoney(myTotal.totalCents)}`}
+                onClick={() => { setSheetErr(""); setSheet(true); }}
+              >
+                <span>review & settle up</span>
+                <span>{formatMoney(myTotal.totalCents)} →</span>
+              </button>
+            ) : (
+              <button className="btn-acc btn-big" disabled>
+                <span>tap what you had above</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {sheet && me && myTotal && (
+        <ConfirmSheet
+          bill={bill}
+          people={people}
+          meId={me.id}
+          total={myTotal}
+          busy={settling}
+          error={sheetErr}
+          onSettle={settle}
+          onClose={closeSheet}
+        />
+      )}
+      {showReceipt && bill.receiptUrl && <ReceiptOverlay url={bill.receiptUrl} onClose={closeReceipt} />}
+    </>
+  );
+}
