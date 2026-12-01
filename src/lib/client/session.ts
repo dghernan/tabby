@@ -16,6 +16,29 @@ export function getCreds(billId: string): Creds {
   }
 }
 
+/** Every bill this device has created or joined (has a host or guest token for), from localStorage. */
+export function listSavedBills(): { id: string; creds: Creds }[] {
+  const out: { id: string; creds: Creds }[] = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k?.startsWith("tabby:")) continue;
+      const creds = getCreds(k.slice(6));
+      if (creds.hostToken || creds.personId) out.push({ id: k.slice(6), creds });
+    }
+  } catch {}
+  return out;
+}
+
+/** Sorted, comma-joined ids of saved bills; null during server render. Stable string for useSyncExternalStore. */
+export function useSavedBillIds(): string | null {
+  return useSyncExternalStore(
+    subscribe,
+    () => listSavedBills().map((b) => b.id).sort().join(","),
+    () => null,
+  );
+}
+
 export function saveCreds(billId: string, patch: Partial<Creds>) {
   try {
     localStorage.setItem(key(billId), JSON.stringify({ ...getCreds(billId), ...patch }));

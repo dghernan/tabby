@@ -67,7 +67,7 @@ export function BillApp({ id }: { id: string }) {
   return (
     <main className="page">
       <div className="topbar">
-        <Link href="/" className="wm">tabby</Link>
+        <Link href="/tabs" className="wm" aria-label="tabby, your tabs">tabby</Link>
         {me &&
           (me.done && me.id !== bill?.payerPersonId && bill?.stage !== "setup" ? (
             <span className="chip">{bill?.name.toLowerCase()}</span>

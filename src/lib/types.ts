@@ -30,6 +30,7 @@ export type BillView = {
   receiptSubtotalCents: number | null;
   /** Same-origin URL for the receipt photo, or null. Changes when a new photo is uploaded. */
   receiptUrl: string | null;
+  createdAt: string; // ISO timestamp
   version: number;
   people: PersonView[];
   items: ItemView[];

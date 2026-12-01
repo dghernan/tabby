@@ -210,3 +210,14 @@ textarea.iname { resize: none; overflow: hidden; line-height: 1.35; padding-top:
 
 /* review step while typing: the pinned button steps aside for the keyboard */
 .act-hidden { display: none; }
+
+/* ---------- your tabs ---------- */
+.section-h { font-size: 22px; margin: 18px 0 8px; }
+.tabs-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tab-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px 12px 16px; border-radius: 16px;
+  background: var(--paper); border: 1.5px solid var(--line); color: var(--ink); text-decoration: none; }
+.tab-row.tab-owe { background: var(--butter); border-color: var(--butter); }
+.tab-row.tab-done { background: var(--mint); border-color: var(--mint); }
+.tab-row.tab-setup { background: var(--peach); border-color: var(--peach); }
+.tab-arrow { font-weight: 700; }
+.topbar-link { font-size: 13px; border: 1.5px solid var(--ink); padding: 4px 12px; border-radius: 99px; color: var(--ink); text-decoration: none; }

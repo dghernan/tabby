@@ -19,6 +19,7 @@ export type BillRow = {
   receipt_image_url: string | null; // Blob pathname (private store)
   host_token_hash: string;
   version: number;
+  created_at: Date;
 };
 
 const ID_RE = /^[A-Za-z0-9_-]{6,64}$/;
@@ -63,6 +64,7 @@ export async function getBillView(id: string): Promise<BillView | null> {
     receiptUrl: bill.receipt_image_url
       ? `/api/bills/${bill.id}/receipt?k=${encodeURIComponent(bill.receipt_image_url.split("/").pop() ?? "")}`
       : null,
+    createdAt: new Date(bill.created_at).toISOString(),
     version: bill.version,
     people: people.map(
       (p): PersonView => ({
