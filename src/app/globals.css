@@ -221,3 +221,4 @@ textarea.iname { resize: none; overflow: hidden; line-height: 1.35; padding-top:
 .tab-row.tab-setup { background: var(--peach); border-color: var(--peach); }
 .tab-arrow { font-weight: 700; }
 .topbar-link { font-size: 13px; border: 1.5px solid var(--ink); padding: 4px 12px; border-radius: 99px; color: var(--ink); text-decoration: none; }
+.invite-text { white-space: pre-wrap; word-break: break-word; font-size: 14px; background: var(--paper); border: 1.5px solid var(--soft); border-radius: 12px; padding: 12px 14px; margin: 10px 0 12px; }
