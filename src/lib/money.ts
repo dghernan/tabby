@@ -112,7 +112,8 @@ export function expandReceiptLines(lines: ParsedLine[]): { name: string; priceCe
     const priceCents = toCents(line.unit_price);
     if (priceCents === null || priceCents < 0) continue;
     const q = Math.max(1, Math.min(30, Math.round(Number(line.qty) || 1)));
-    const base = String(line.name ?? "Item").trim().slice(0, 60) || "Item";
+    // Drop modifier/bullet marks the receipt prints in front of names ("+ add bacon" -> "add bacon").
+    const base = String(line.name ?? "Item").replace(/^[\s+\-*•>]+/, "").trim().slice(0, 60) || "Item";
     for (let i = 0; i < q; i++) out.push({ name: q > 1 ? `${base} (${i + 1}/${q})` : base, priceCents });
   }
   return out;

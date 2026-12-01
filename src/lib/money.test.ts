@@ -84,6 +84,11 @@ describe("expandReceiptLines", () => {
     ]);
   });
 
+  it("drops modifier marks from item names", () => {
+    expect(expandReceiptLines([{ name: "+ add prosciutto", qty: 1, unit_price: 4 }, { name: "* Fries", unit_price: 6 }]).map((l) => l.name))
+      .toEqual(["add prosciutto", "Fries"]);
+  });
+
   it("skips lines without a usable price", () => {
     expect(expandReceiptLines([{ name: "??", unit_price: null }, { name: "x", unit_price: "abc" }])).toEqual([]);
   });
