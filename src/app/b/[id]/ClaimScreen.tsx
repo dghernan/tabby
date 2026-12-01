@@ -10,6 +10,7 @@ import type { BillView, ItemView, PersonView } from "@/lib/types";
 import { ConfirmSheet } from "./ConfirmSheet";
 import { InviteCard } from "./InviteCard";
 import { PartyEditor } from "./PartyEditor";
+import { PeopleLine } from "./PeopleLine";
 import { JoinCard } from "./JoinCard";
 import { SettledScreen } from "./SettledScreen";
 import { TabLines } from "./TabLines";
@@ -129,7 +130,7 @@ export function ClaimScreen({
       <h1>Claim your items</h1>
       {bill.stage === "locked" && <p className="sub">the bill is final. these totals won&apos;t change.</p>}
 
-      {isHost && open && <InviteCard bill={bill} hereCount={hereCount} onGroupSize={setGroupSize} />}
+      {isHost && open && <InviteCard bill={bill} />}
       {!me && <JoinCard bill={bill} setBill={setBill} />}
 
       <div className="sum">
@@ -152,9 +153,12 @@ export function ClaimScreen({
         </div>
         <span>{Math.round(pct)}% claimed</span>
       </div>
-      <p className="small" style={{ margin: "-4px 0 12px" }}>
-        {peopleLine} · {settledCount} of {bill.people.length} settled up
-      </p>
+      <PeopleLine
+        text={`${peopleLine} · ${settledCount} of ${bill.people.length} settled up`}
+        groupSize={bill.groupSize}
+        canEdit={isHost && bill.stage !== "locked"}
+        onSave={setGroupSize}
+      />
       {bill.receiptUrl && (
         <button className="btn-sm" style={{ marginBottom: 14 }} onClick={() => setShowReceipt(true)}>🧾 receipt</button>
       )}
