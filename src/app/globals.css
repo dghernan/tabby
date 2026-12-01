@@ -207,3 +207,8 @@ textarea.iname { resize: none; overflow: hidden; line-height: 1.35; padding-top:
 .pay-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .pay-buttons button { padding: 8px; font-size: 15px; }
 .act-stack { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+/* review step while typing: smaller receipt preview, pinned button steps aside */
+.rcpt.is-compact .rcpt-win { max-height: 16vh; }
+.rcpt.is-compact .rcpt-full { display: none; }
+.act-hidden { display: none; }

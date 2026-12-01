@@ -1,8 +1,9 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AutoTextarea } from "@/components/AutoTextarea";
 import { ReceiptPanel } from "@/components/Receipt";
 import { api, rid } from "@/lib/client/session";
+import { useKeepFocusVisible } from "@/lib/client/useKeepFocusVisible";
 import { DEFAULT_TAX_PCT, DEFAULT_TIP_PCT, formatMoney, percentOf, toCents } from "@/lib/money";
 import { LIMITS, type BillView } from "@/lib/types";
 
@@ -43,6 +44,15 @@ export function ReviewStep({
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { editing, focusProps } = useKeepFocusVisible();
+  // "+ add item" puts the cursor in the new row with its placeholder name selected.
+  const [focusRow, setFocusRow] = useState<string | null>(null);
+  useEffect(() => {
+    if (!focusRow) return;
+    const el = document.querySelector<HTMLTextAreaElement>(`[data-row="${focusRow}"] textarea`);
+    el?.focus();
+    el?.select();
+  }, [focusRow]);
 
   const priceCents = draft.rows.map((r) => cents(r.price));
   const subtotal = itemsCents(draft.rows);
@@ -119,26 +129,31 @@ export function ReviewStep({
   return (
     <>
       {notice && <p className="sub" role="status">{notice}</p>}
-      {bill.receiptUrl ? <ReceiptPanel url={bill.receiptUrl} /> : null}
+      {bill.receiptUrl ? <ReceiptPanel url={bill.receiptUrl} compact={editing} /> : null}
 
-      <div className="card butter">
+      <div className="card butter" {...focusProps}>
         <h2>check the items</h2>
         <p className="sub">review line items parsed from the receipt, multiple quantities are split into individual line items</p>
 
         {draft.rows.length === 0 && <p className="sub">no items yet.</p>}
         {draft.rows.map((r, i) => (
-          <div className="irow" key={r.id}>
+          <div className="irow" key={r.id} data-row={r.id}>
             <AutoTextarea value={r.name} aria-label={`item ${i + 1} name`} maxLength={LIMITS.itemName} className="iname"
               aria-invalid={!r.name.trim()} onChange={(e) => setRow(r.id, { name: e.target.value })} />
             <input value={r.price} aria-label={`item ${i + 1} price`} inputMode="decimal" className="price"
               aria-invalid={priceCents[i] === null} onChange={(e) => setRow(r.id, { price: e.target.value })}
+              onFocus={(e) => e.currentTarget.select()}
               onBlur={() => priceCents[i] !== null && r.price !== dollars(priceCents[i]!) && setRow(r.id, { price: dollars(priceCents[i]!) })} />
             <button className="btn-x" aria-label={`delete ${r.name || "item"}`}
               onClick={() => update({ ...draft, rows: draft.rows.filter((x) => x.id !== r.id) })}>×</button>
           </div>
         ))}
         <button className="btn-sm" disabled={draft.rows.length >= LIMITS.maxItems}
-          onClick={() => update({ ...draft, rows: [...draft.rows, { id: rid(), name: "new item", price: "0.00" }] })}>
+          onClick={() => {
+            const id = rid();
+            update({ ...draft, rows: [...draft.rows, { id, name: "new item", price: "0.00" }] });
+            setFocusRow(id);
+          }}>
           + add item
         </button>
 
@@ -197,9 +212,9 @@ export function ReviewStep({
       {err && <p className="warn" role="alert">{err}</p>}
       <button className="lnk" onClick={back} disabled={busy}>← back to receipt</button>
 
-      <div className="act">
+      <div className={"act" + (editing ? " act-hidden" : "")} aria-hidden={editing || undefined}>
         <div>
-          <button className="btn-acc btn-big" onClick={openTab} disabled={busy}>
+          <button className="btn-acc btn-big" onClick={openTab} disabled={busy} tabIndex={editing ? -1 : undefined}>
             <span>{busy ? "opening…" : "Looks right, open the tab"}</span>
             <span aria-hidden="true">→</span>
           </button>
