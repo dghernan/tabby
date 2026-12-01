@@ -239,12 +239,9 @@ summary.ppl::-webkit-details-marker { display: none; }
 @media (prefers-reduced-motion: reduce) { .btn-copy { transition: none; } }
 
 /* party size */
-.count-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; }
-.counter { display: inline-flex; align-items: center; gap: 4px; border: 1.5px solid var(--line); border-radius: 99px; padding: 2px; background: var(--paper); }
-.counter-btn { width: 40px; min-height: 40px; padding: 0; border: 0; font-size: 20px; line-height: 1; }
-.counter-val { min-width: 28px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 .num-input { max-width: 140px; }
 .party-n { font-size: 12px; font-weight: 700; color: var(--mute); border: 1.5px solid var(--line); border-radius: 99px; padding: 0 7px; margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
 .group-line { margin: 4px 0 0; min-height: 44px; }
 .party-input { display: flex; gap: 6px; align-items: center; }
 .party-line + .party-line .lbl { margin-top: 10px; }
+.party-names { margin-top: 12px; }

@@ -1,12 +1,12 @@
 "use client";
 import { useState } from "react";
-import { Counter } from "@/components/Counter";
-import { inferHeadcount, peopleLabel } from "@/lib/party";
+import { PartyNames, splitParty } from "@/components/PartyNames";
+import { peopleLabel } from "@/lib/party";
 import { EMAIL_RE, LIMITS } from "@/lib/types";
 
 export type NameValues = { name: string; payerName: string; payerHeadcount: number; groupSize: number; payEmail: string };
 
-/** Setup step 1: bill name, who paid (and how many people they cover), group size, e-Transfer email. Create + edit. */
+/** Setup step 1: bill name, who paid (one name per person they cover), group size, e-Transfer email. Create + edit. */
 export function NameForm({
   initial,
   submitLabel,
@@ -18,26 +18,24 @@ export function NameForm({
 }) {
   const [v, setV] = useState({
     name: initial?.name ?? "",
-    payerName: initial?.payerName ?? "",
-    payerHeadcount: initial?.payerHeadcount ?? 1,
+    payerNames: initial?.payerName ? splitParty(initial.payerName) : [""],
     groupSize: initial?.groupSize ? String(initial.groupSize) : "",
     payEmail: initial?.payEmail ?? "",
   });
-  // The people count follows the name ("alex + jamie" → 2) until the payer changes it by hand.
-  const [countTouched, setCountTouched] = useState(!!initial?.payerName);
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
+  const payerNames = v.payerNames.map((n) => n.trim()).filter(Boolean);
   const group = Number(v.groupSize);
   const groupOk = Number.isInteger(group) && group >= 1 && group <= LIMITS.maxGroupSize;
   const errors = {
     name: v.name.trim() ? "" : "give the bill a name",
-    payerName: v.payerName.trim() ? "" : "add your name",
+    payerName: payerNames.length ? "" : "add your name",
     groupSize: !groupOk
       ? "how many people ate, including you?"
-      : group < v.payerHeadcount
-        ? `the group can't be smaller than the ${peopleLabel(v.payerHeadcount)} you're covering`
+      : group < payerNames.length
+        ? `the group can't be smaller than the ${peopleLabel(payerNames.length)} you're covering`
         : "",
     payEmail: EMAIL_RE.test(v.payEmail.trim()) ? "" : "add the email you take e-transfers at",
   };
@@ -54,8 +52,8 @@ export function NameForm({
     try {
       await onSubmit({
         name: v.name.trim(),
-        payerName: v.payerName.trim(),
-        payerHeadcount: v.payerHeadcount,
+        payerName: payerNames.join(" + "),
+        payerHeadcount: payerNames.length,
         groupSize: group,
         payEmail: v.payEmail.trim(),
       });
@@ -72,22 +70,9 @@ export function NameForm({
         aria-invalid={!!show("name")} aria-describedby={show("name") ? "bn-err" : undefined} />
       {show("name") && <p className="field-err" id="bn-err">{show("name")}</p>}
 
-      <label className="lbl" htmlFor="yn">your name (you paid)</label>
-      <input id="yn" value={v.payerName} placeholder="e.g. alex, or alex + jamie" autoComplete="given-name"
-        maxLength={LIMITS.personName} aria-invalid={!!show("payerName")} aria-describedby={show("payerName") ? "yn-err" : undefined}
-        onChange={(e) => {
-          const payerName = e.target.value;
-          setV({ ...v, payerName, payerHeadcount: countTouched ? v.payerHeadcount : inferHeadcount(payerName) });
-        }} />
+      <PartyNames idPrefix="yn" firstLabel="your name (you paid)" names={v.payerNames}
+        onChange={(payerNames) => setV({ ...v, payerNames })} />
       {show("payerName") && <p className="field-err" id="yn-err">{show("payerName")}</p>}
-      <div className="count-row">
-        <span className="small">people you&apos;re covering</span>
-        <Counter label="people you're covering" value={v.payerHeadcount} max={LIMITS.maxHeadcount}
-          onChange={(n) => {
-            setCountTouched(true);
-            setV({ ...v, payerHeadcount: n });
-          }} />
-      </div>
 
       <label className="lbl" htmlFor="gs">how many people in the group?</label>
       <input id="gs" inputMode="numeric" pattern="[0-9]*" value={v.groupSize} onChange={set("groupSize")} placeholder="e.g. 20"

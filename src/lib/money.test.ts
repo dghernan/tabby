@@ -106,14 +106,3 @@ describe("formatting", () => {
   });
 });
 
-import { inferHeadcount } from "./party";
-describe("inferHeadcount", () => {
-  it("counts the people in a party name", () => {
-    expect(inferHeadcount("grace + cedrik")).toBe(2);
-    expect(inferHeadcount("sam, priya & mo")).toBe(3);
-    expect(inferHeadcount("jordan and alex")).toBe(2);
-    expect(inferHeadcount("alex")).toBe(1);
-    expect(inferHeadcount("  ")).toBe(1);
-    expect(inferHeadcount("anderson")).toBe(1); // "and" only as a word
-  });
-});
