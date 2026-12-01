@@ -27,8 +27,6 @@ export function InviteCard({ bill }: { bill: BillView }) {
       <p className="invite-text">{message}</p>
       <button className={"btn-acc btn-big btn-copy" + btnClass("msg")} onClick={() => copy(message, "msg")}>
         <span aria-live="polite">{label("msg", "copy invite text")}</span>
-      </button>
-      <button className="lnk" style={{ marginTop: 4 }} onClick={() => copy(link, "link")}>{label("link", "copy link only")}</button>
-    </div>
+      </button>    </div>
   );
 }
