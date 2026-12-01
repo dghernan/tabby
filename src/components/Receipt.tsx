@@ -25,10 +25,10 @@ export function ReceiptOverlay({ url, onClose }: { url: string; onClose: () => v
 
 /**
  * Receipt pinned to the top while checking items (setup step 3).
- * Collapsed to a bar; tap it to preview. The bar (with "hide") stays visible while open.
+ * Preview open by default; tap the bar to hide/show it. The bar (with "hide") stays visible while open.
  */
 export function ReceiptPanel({ url }: { url: string }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const [full, setFull] = useState(false);
   return (
     <div className={"rcpt" + (open ? " is-open" : "")}>
