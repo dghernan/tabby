@@ -10,6 +10,7 @@ import { ConfirmSheet } from "./ConfirmSheet";
 import { InviteCard } from "./InviteCard";
 import { JoinCard } from "./JoinCard";
 import { SettledScreen } from "./SettledScreen";
+import { TabLines } from "./TabLines";
 
 type Mutate = (request: () => Promise<BillView>, optimistic?: (b: BillView) => BillView) => Promise<BillView>;
 
@@ -176,17 +177,30 @@ export function ClaimScreen({
 
       <div className="card">
         <h2>the table</h2>
-        {bill.people.map((p: PersonView) => (
-          <div className="ppl" key={p.id}>
-            <span>
-              {lower(p.name)}
-              {p.id === bill.payerPersonId && <span className="small"> · paid the bill</span>}
-              {p.id === me?.id && <span className="small"> (you)</span>}
-            </span>
-            <span className="small">{p.done ? (p.sent ? "✓ sent" : "✓ settled up") : "claiming…"}</span>
-            <span className="price">{formatMoney(totals.per[p.id]?.totalCents ?? 0)}</span>
-          </div>
-        ))}
+        {bill.people.map((p: PersonView) => {
+          const hasItems = bill.items.some((i) => i.claimers.includes(p.id));
+          return (
+            <details className="ppl-d" key={p.id}>
+              <summary className="ppl">
+                <span>
+                  {lower(p.name)}
+                  {p.id === bill.payerPersonId && <span className="small"> · paid the bill</span>}
+                  {p.id === me?.id && <span className="small"> (you)</span>}
+                </span>
+                <span className="small">{p.done ? (p.sent ? "✓ sent" : "✓ settled up") : "claiming…"}</span>
+                <span className="price">{formatMoney(totals.per[p.id]?.totalCents ?? 0)}</span>
+                <span className="chev" aria-hidden="true" />
+              </summary>
+              <div className="ppl-items">
+                {hasItems ? (
+                  <TabLines bill={bill} people={people} meId={p.id} total={totals.per[p.id]} showTotal />
+                ) : (
+                  <p className="small" style={{ margin: 0 }}>nothing claimed yet</p>
+                )}
+              </div>
+            </details>
+          );
+        })}
         {me && !isHost && (
           <button className="lnk" onClick={() => saveCreds(bill.id, { personId: undefined, guestToken: undefined })}>
             not {lower(me.name)}? switch
