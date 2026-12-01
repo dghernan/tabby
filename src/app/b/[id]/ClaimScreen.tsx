@@ -9,7 +9,7 @@ import { peopleLabel } from "@/lib/party";
 import type { BillView, ItemView, PersonView } from "@/lib/types";
 import { ConfirmSheet } from "./ConfirmSheet";
 import { InviteCard } from "./InviteCard";
-import { PartyEditor } from "./PartyEditor";
+import { PartySheet } from "./PartySheet";
 import { PeopleLine } from "./PeopleLine";
 import { JoinCard } from "./JoinCard";
 import { SettledScreen } from "./SettledScreen";
@@ -49,6 +49,8 @@ export function ClaimScreen({
   const [sheetErr, setSheetErr] = useState("");
   const [showReceipt, setShowReceipt] = useState(false);
   const closeSheet = useCallback(() => setSheet(false), [setSheet]);
+  const [partySheet, setPartySheet] = useState(false);
+  const closePartySheet = useCallback(() => setPartySheet(false), [setPartySheet]);
   const closeReceipt = useCallback(() => setShowReceipt(false), [setShowReceipt]);
 
   const patchMe = (json: object) =>
@@ -159,23 +161,12 @@ export function ClaimScreen({
         canEdit={isHost && bill.stage !== "locked"}
         onSave={setGroupSize}
       />
-      {bill.receiptUrl && (
-        <button className="btn-sm" style={{ marginBottom: 14 }} onClick={() => setShowReceipt(true)}>🧾 receipt</button>
-      )}
-
-      {me && open && !me.done && (
-        <div className="claiming-for">
-          <span>
-            claiming for <b>{lower(me.name)}</b>
-          </span>
-          <PartyEditor
-            name={me.name}
-            onSave={setMyParty}
-            trigger={me.headcount > 1 ? "change" : "+ add someone you're paying for"}
-            addLine={me.headcount === 1}
-          />
-        </div>
-      )}
+      <div className="items-head">
+        <b>{bill.items.length} item{bill.items.length === 1 ? "" : "s"}</b>
+        {bill.receiptUrl && (
+          <button className="lnk lnk-inline" onClick={() => setShowReceipt(true)}>🧾 view receipt</button>
+        )}
+      </div>
 
       <ul className="items" aria-label="items on the bill">
         {bill.items.map((item) => {
@@ -268,6 +259,14 @@ export function ClaimScreen({
       {me && myTotal && open && (
         <div className="act">
           <div>
+            {!me.done && (
+              <p className="claiming-for">
+                claiming for <b>{lower(me.name)}</b> ·{" "}
+                <button className="lnk lnk-inline" onClick={() => setPartySheet(true)}>
+                  {me.headcount > 1 ? "change" : "+ add someone"}
+                </button>
+              </p>
+            )}
             {me.done ? (
               <div className="card" style={{ margin: 0 }}>
                 <div className="row between">
@@ -293,6 +292,9 @@ export function ClaimScreen({
         </div>
       )}
 
+      {partySheet && me && (
+        <PartySheet name={me.name} addLine={me.headcount === 1} onSave={setMyParty} onClose={closePartySheet} />
+      )}
       {sheet && me && myTotal && (
         <ConfirmSheet
           bill={bill}

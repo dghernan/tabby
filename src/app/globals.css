@@ -104,7 +104,7 @@ button:disabled, .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed
 .price { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* pinned bottom action */
-.act { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; padding: 24px 14px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 35%); }
+.act { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; padding: 24px 14px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 22px); }
 .act > div { max-width: 532px; margin: 0 auto; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -185,7 +185,7 @@ summary.ppl::-webkit-details-marker { display: none; }
 .ppl-items .tab-line.dashed { padding-top: 8px; }
 .ppl-items .tag { font-size: 12px; padding: 1px 8px; }
 
-.toast { position: fixed; left: 14px; right: 14px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 8; max-width: 532px; margin: 0 auto;
+.toast { position: fixed; left: 14px; right: 14px; bottom: calc(124px + env(safe-area-inset-bottom)); z-index: 8; max-width: 532px; margin: 0 auto;
   background: var(--blush); color: var(--blush-ink); border-radius: 14px; padding: 12px 14px; font-size: 14px; }
 
 /* tab breakdown (confirm sheet + settled screen) */
@@ -244,9 +244,11 @@ summary.ppl::-webkit-details-marker { display: none; }
 .party-input { display: flex; gap: 6px; align-items: center; }
 .party-line + .party-line .lbl { margin-top: 10px; }
 .party-names { margin-top: 12px; }
-.claiming-for { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px;
-  background: var(--paper); border: 1.5px dashed var(--line); border-radius: 14px; padding: 6px 8px 6px 14px; margin: 0 0 10px; font-size: 14px; }
-.claiming-for .party-edit { flex-basis: 100%; padding: 4px 4px 8px 0; }
+/* claim screen: header above the items (A1) and "claiming for" line above the settle button (B3) */
+.items-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px;
+  padding: 4px 2px 8px; border-bottom: 1.5px dashed var(--line); margin: 6px 0 10px; }
+.claiming-for { text-align: center; font-size: 14px; color: var(--mute); margin: 0 0 8px; }
+.claiming-for b { color: var(--ink); }
 .people-line { margin: -4px 0 12px; }
 .lnk-inline { min-height: 0; padding: 0; font-size: inherit; }
 .people-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -4px 0 12px; }
