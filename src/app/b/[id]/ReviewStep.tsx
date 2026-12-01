@@ -129,7 +129,7 @@ export function ReviewStep({
   return (
     <>
       {notice && <p className="sub" role="status">{notice}</p>}
-      {bill.receiptUrl ? <ReceiptPanel url={bill.receiptUrl} compact={editing} /> : null}
+      {bill.receiptUrl ? <ReceiptPanel url={bill.receiptUrl} /> : null}
 
       <div className="card butter" {...focusProps}>
         <h2>check the items</h2>

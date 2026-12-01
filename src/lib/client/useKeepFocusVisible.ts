@@ -4,8 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 /**
  * Mobile editing helper for a form area (e.g. the review step's item list).
  * - `editing` is true while a field inside the area has focus (so pinned UI can step aside).
- * - Keeps the focused field visible in the space between any pinned top panel (`.rcpt`)
- *   and the bottom of the visual viewport (i.e. above the on-screen keyboard).
+ * - Keeps the focused field visible above the bottom of the visual viewport (i.e. the on-screen keyboard).
  */
 export function useKeepFocusVisible() {
   const [editing, setEditing] = useState(false);
@@ -16,8 +15,7 @@ export function useKeepFocusVisible() {
     const vv = window.visualViewport;
     const viewTop = vv ? vv.offsetTop : 0;
     const viewBottom = viewTop + (vv ? vv.height : window.innerHeight);
-    const pinned = document.querySelector(".rcpt")?.getBoundingClientRect();
-    const top = Math.max(viewTop, pinned && pinned.top <= viewTop + 16 ? pinned.bottom : viewTop) + 10;
+    const top = viewTop + 10;
     const bottom = viewBottom - 12;
     const r = (el.closest(".irow, .tot") ?? el).getBoundingClientRect();
     if (r.top < top) window.scrollBy({ top: r.top - top });
@@ -50,8 +48,8 @@ export function useKeepFocusVisible() {
     if (next instanceof HTMLInputElement || next instanceof HTMLTextAreaElement) {
       if (e.currentTarget.contains(next)) return; // moving between fields in the same area
     }
-    // Leaving edit mode re-grows the pinned receipt, which shifts the page. Wait until the tap that
-    // caused the blur (e.g. "+ add item", "18%") has landed, or it would hit whatever moved under it.
+    // Wait until the tap that caused the blur (e.g. "+ add item", "18%") has landed before the
+    // pinned button reappears, so nothing changes under the finger mid-tap.
     if (leaveTimer.current) clearTimeout(leaveTimer.current);
     leaveTimer.current = setTimeout(() => {
       const active = document.activeElement;
