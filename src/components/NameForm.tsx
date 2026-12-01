@@ -43,8 +43,6 @@ export function NameForm({
 
   return (
     <form className="card" onSubmit={submit} noValidate>
-      <h2>name the tabby</h2>
-
       <label className="lbl" htmlFor="bn">bill name</label>
       <input id="bn" value={v.name} onChange={set("name")} placeholder="e.g. sam's 30th" maxLength={LIMITS.billName}
         aria-invalid={!!show("name")} aria-describedby={show("name") ? "bn-err" : undefined} />
