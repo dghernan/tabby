@@ -30,3 +30,12 @@ export const isCentsOrNull = (v: unknown, max: number): v is number | null => v 
 /** Whole number in [min, max], or null. */
 export const intIn = (v: unknown, min: number, max: number): number | null =>
   typeof v === "number" && Number.isInteger(v) && v >= min && v <= max ? v : null;
+
+/** A party from one-name-per-line input: ["grace", "cedrik"] -> { name: "grace + cedrik", headcount: 2 }. */
+export function partyFromNames(v: unknown, maxPeople: number, maxEach: number, maxTotal: number) {
+  if (!Array.isArray(v)) return null;
+  const names = v.map((n) => str(n, maxEach)).filter(Boolean);
+  if (!names.length || names.length > maxPeople) return null;
+  const name = names.join(" + ").slice(0, maxTotal);
+  return { name, headcount: names.length };
+}

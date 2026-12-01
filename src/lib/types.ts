@@ -53,7 +53,8 @@ export type ReceiptResponse = {
 
 export const LIMITS = {
   billName: 60,
-  personName: 40,
+  personName: 120, // a whole party: "grace + cedrik + …"
+  singleName: 30,
   email: 100,
   itemName: 60,
   maxItems: 200,

@@ -1,6 +1,6 @@
 import { bump, getBillRow, getBillView, isId } from "@/lib/server/bills";
 import { db } from "@/lib/server/db";
-import { clientIp, fail, intIn, ok, readJson, str } from "@/lib/server/http";
+import { clientIp, fail, intIn, ok, partyFromNames, readJson, str } from "@/lib/server/http";
 import { allow } from "@/lib/server/ratelimit";
 import { hashToken, newId, newToken } from "@/lib/server/tokens";
 import { LIMITS, type JoinResponse } from "@/lib/types";
@@ -23,10 +23,13 @@ export async function POST(req: Request, ctx: RouteContext<"/api/bills/[id]/peop
     personId = rows[0]?.id ?? null;
     if (!personId) return fail(404, "that person isn't on this bill");
   } else {
-    const name = str(body.name, LIMITS.personName);
-    if (!name) return fail(400, "add your name");
-    const headcount = intIn(body.headcount ?? 1, 1, LIMITS.maxHeadcount);
-    if (!headcount) return fail(400, "how many people is this for?");
+    // { names: ["grace", "cedrik"] } (one per person), or the older { name, headcount }.
+    const party = "names" in body
+      ? partyFromNames(body.names, LIMITS.maxHeadcount, LIMITS.singleName, LIMITS.personName)
+      : { name: str(body.name, LIMITS.personName), headcount: intIn(body.headcount ?? 1, 1, LIMITS.maxHeadcount) };
+    if (!party?.name) return fail(400, "add your name");
+    if (!party.headcount) return fail(400, "how many people is this for?");
+    const { name, headcount } = party;
     const existing = (await sql`SELECT id FROM people WHERE bill_id = ${id} AND lower(name) = lower(${name})`) as { id: string }[];
     if (existing[0]) {
       personId = existing[0].id;

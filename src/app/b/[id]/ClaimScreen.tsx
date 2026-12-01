@@ -1,6 +1,5 @@
 "use client";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { Counter } from "@/components/Counter";
 import { CheckIcon, PlusIcon } from "@/components/icons";
 import { ReceiptOverlay } from "@/components/Receipt";
 import { billTotals, initials, lower, settledClaimers, whoLine } from "@/lib/claim";
@@ -10,6 +9,7 @@ import { peopleLabel } from "@/lib/party";
 import type { BillView, ItemView, PersonView } from "@/lib/types";
 import { ConfirmSheet } from "./ConfirmSheet";
 import { InviteCard } from "./InviteCard";
+import { PartyEditor } from "./PartyEditor";
 import { JoinCard } from "./JoinCard";
 import { SettledScreen } from "./SettledScreen";
 import { TabLines } from "./TabLines";
@@ -117,11 +117,9 @@ export function ClaimScreen({
     : peopleLabel(hereCount) + " here";
   const setGroupSize = (groupSize: number) =>
     mutate(() => api<BillView>(bill.id, `/api/bills/${bill.id}`, { method: "PATCH", json: { groupSize } }));
-  const setMyHeadcount = (headcount: number) =>
-    mutate(
-      () => api<BillView>(bill.id, `/api/bills/${bill.id}/me`, { method: "PATCH", json: { headcount } }),
-      (b) => ({ ...b, people: b.people.map((p) => (p.id === me?.id ? { ...p, headcount } : p)) }),
-    ).catch((e) => flash(e instanceof Error ? e.message : "couldn't save that."));
+  const setMyParty = async (names: string[]) => {
+    await mutate(() => api<BillView>(bill.id, `/api/bills/${bill.id}/me`, { method: "PATCH", json: { names } }));
+  };
   const pct = totals.itemsTotalCents ? Math.min(100, (totals.claimedCents / totals.itemsTotalCents) * 100) : 0;
   const unclaimedCount = totals.unclaimedItemIds.length;
 
@@ -216,10 +214,7 @@ export function ClaimScreen({
               </summary>
               <div className="ppl-items">
                 {p.id === me?.id && open && (
-                  <div className="count-row" style={{ margin: "0 0 10px" }}>
-                    <span className="small">people you&apos;re paying for</span>
-                    <Counter label="people you're paying for" value={p.headcount} max={50} onChange={setMyHeadcount} />
-                  </div>
+                  <PartyEditor name={p.name} onSave={setMyParty} />
                 )}
                 {hasItems ? (
                   <TabLines bill={bill} people={people} meId={p.id} total={totals.per[p.id]} showTotal />

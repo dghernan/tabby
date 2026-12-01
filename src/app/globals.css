@@ -246,3 +246,5 @@ summary.ppl::-webkit-details-marker { display: none; }
 .num-input { max-width: 140px; }
 .party-n { font-size: 12px; font-weight: 700; color: var(--mute); border: 1.5px solid var(--line); border-radius: 99px; padding: 0 7px; margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
 .group-line { margin: 4px 0 0; min-height: 44px; }
+.party-input { display: flex; gap: 6px; align-items: center; }
+.party-line + .party-line .lbl { margin-top: 10px; }

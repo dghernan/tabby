@@ -1,20 +1,18 @@
 "use client";
 import { useState } from "react";
-import { Counter } from "@/components/Counter";
+import { PartyNames } from "@/components/PartyNames";
 import { api, saveCreds } from "@/lib/client/session";
-import { inferHeadcount } from "@/lib/party";
-import { LIMITS, type BillView, type JoinResponse } from "@/lib/types";
+import type { BillView, JoinResponse } from "@/lib/types";
 
 // "Join the bill": add a name, or tap an existing one on a new device.
 export function JoinCard({ bill, setBill }: { bill: BillView; setBill: (b: BillView) => void }) {
-  const [name, setName] = useState("");
-  const [count, setCount] = useState(1);
-  const [countTouched, setCountTouched] = useState(false);
+  const [names, setNames] = useState<string[]>([""]);
+  const filled = names.map((n) => n.trim()).filter(Boolean);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const locked = bill.stage === "locked";
 
-  async function join(json: { name: string; headcount: number } | { personId: string }) {
+  async function join(json: { names: string[] } | { personId: string }) {
     setBusy(true);
     setErr("");
     try {
@@ -32,30 +30,16 @@ export function JoinCard({ bill, setBill }: { bill: BillView; setBill: (b: BillV
       <h2>{locked ? "find yourself" : "join the bill"}</h2>
       {!locked && (
         <>
-          <p className="sub">paying for more than you? add everyone you&apos;re covering, then tap everything you all had.</p>
+          <p className="sub">paying for a partner or friend too? add them so the count is right, then tap everything you all had.</p>
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (name.trim()) void join({ name: name.trim(), headcount: count });
+              if (filled.length) void join({ names: filled });
             }}
           >
-            <label className="lbl" htmlFor="jn">who&apos;s this for?</label>
-            <input id="jn" value={name} placeholder="e.g. grace, or grace + cedrik" autoComplete="given-name"
-              maxLength={LIMITS.personName}
-              onChange={(e) => {
-                setName(e.target.value);
-                if (!countTouched) setCount(inferHeadcount(e.target.value));
-              }} />
-            <div className="count-row">
-              <span className="small">how many people?</span>
-              <Counter label="how many people" value={count} max={LIMITS.maxHeadcount}
-                onChange={(n) => {
-                  setCountTouched(true);
-                  setCount(n);
-                }} />
-            </div>
-            <button className="btn-acc btn-big" type="submit" disabled={busy || !name.trim()} style={{ marginTop: 12 }}>
-              <span>{busy ? "joining…" : "join"}</span>
+            <PartyNames idPrefix="jn" names={names} onChange={setNames} />
+            <button className="btn-acc btn-big" type="submit" disabled={busy || !filled.length} style={{ marginTop: 14 }}>
+              <span>{busy ? "joining…" : filled.length > 1 ? `join as ${filled.join(" + ").toLowerCase()}` : "join"}</span>
               <span aria-hidden="true">→</span>
             </button>
           </form>

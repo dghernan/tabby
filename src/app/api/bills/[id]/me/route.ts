@@ -1,6 +1,6 @@
 import { bump, getBillRow, getBillView, getMe } from "@/lib/server/bills";
 import { db } from "@/lib/server/db";
-import { fail, intIn, ok, readJson } from "@/lib/server/http";
+import { fail, intIn, ok, partyFromNames, readJson } from "@/lib/server/http";
 import { LIMITS } from "@/lib/types";
 
 // The person on this device updates their own status:
@@ -24,6 +24,16 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/bills/[id]/me"
       if (!n) return fail(400, "tap what you had first.");
     }
     await sql`UPDATE people SET done = ${body.done} WHERE id = ${me.id}`;
+  }
+
+  // Change who you're paying for: { names: ["grace", "cedrik"] }.
+  if ("names" in body) {
+    const party = partyFromNames(body.names, LIMITS.maxHeadcount, LIMITS.singleName, LIMITS.personName);
+    if (!party) return fail(400, "add at least one name");
+    if (bill.stage === "locked") return fail(409, "the bill is final");
+    const taken = (await sql`SELECT 1 FROM people WHERE bill_id = ${id} AND lower(name) = lower(${party.name}) AND id <> ${me.id}`) as unknown[];
+    if (taken.length) return fail(409, `someone already joined as ${party.name}`);
+    await sql`UPDATE people SET name = ${party.name}, headcount = ${party.headcount} WHERE id = ${me.id}`;
   }
 
   if ("headcount" in body) {
