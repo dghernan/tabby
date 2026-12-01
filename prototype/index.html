@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tabby</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Courier+Prime:wght@400;700&display=swap">
+<style id="app-style">
+/* VOICE: casual, lowercase, friendly
+   IDEA: a zine-style tab: typewriter notes on pastel cards
+   PICTURE: the bill itself, rows you tap to claim
+   COLOUR+TYPE: warm white, butter, mint, blush, peach; red accent; Barlow Condensed + Courier Prime
+   LAYOUT: one column, action pinned at the bottom */
+:root{color-scheme:light;--bg:#fdfaf4;--paper:#fff;--ink:#1c1c1c;--mute:#5f5a52;--line:#d8d2c6;--soft:#ece6da;--acc:#c43d27;--mine:#dcefe2;--ok:#2f5d46;--butter:#f7efcf;--blush:#f8e1dc;--peach:#fbeedd;--sheet:#fbf3e6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Courier Prime',ui-monospace,monospace;overflow-x:clip}
+#root{max-width:560px;margin:0 auto;padding:18px 16px 280px}
+.wm{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;letter-spacing:.5px}
+h1,h2,.cond{font-family:'Barlow Condensed',sans-serif;font-weight:700}
+h1{font-size:46px;line-height:.95;margin:4px 0 6px;text-wrap:balance}
+h2{font-size:28px;line-height:1;margin:0 0 10px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.card{background:var(--paper);border:1.5px solid var(--soft);border-radius:18px;padding:16px;margin:0 0 14px}
+.check{background:var(--butter);border-color:var(--butter)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;width:100%}
+input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:inherit;font-weight:700;min-height:44px;border-radius:99px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);padding:8px 16px;cursor:pointer}
+button.pri{background:var(--ink);color:#fff}
+button.acc{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.sm{min-height:36px;padding:4px 12px;font-size:14px}
+button.on{background:var(--mine);border-color:var(--ok)}
+.x{width:44px;padding:0;flex:none;border-color:var(--line)}
+.wide{width:100%}
+.irow{display:grid;grid-template-columns:minmax(0,1fr) 96px 44px;gap:6px;margin-bottom:6px}
+.price{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tot{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1.5px dashed var(--line);font-variant-numeric:tabular-nums}
+.tot b{white-space:nowrap}
+.tot.big{font-size:20px;font-weight:700;border:0}
+.warn{background:var(--blush);color:#8a2a1a;border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
+.good{color:var(--ok);font-weight:700}
+.item{display:flex;width:100%;text-align:left;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:16px;margin-bottom:8px;font-weight:400;min-height:64px;border:1.5px solid transparent;background:var(--peach)}
+.item.on{background:var(--mine);border-color:transparent}
+.item.un{background:var(--paper);border-color:var(--line)}
+.item .txt{flex:1}
+.item .nm{font-weight:700}
+.item .who{font-size:13px;color:var(--mute)}
+.item:disabled{opacity:1;cursor:default}
+.dot{width:38px;height:38px;border-radius:99px;display:flex;align-items:center;justify-content:center;flex:none;font-size:13px;font-weight:700}
+.dot.me{background:var(--acc);color:#fff}
+.dot.add{background:#fff;border:1.5px solid var(--ink)}
+.dot.av{background:#d9cff3}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;border:1.5px solid var(--acc);color:var(--acc);margin-left:6px;vertical-align:1px}
+.tag.g{border-color:var(--ok);color:var(--ok)}
+.pill{display:inline-block;font-size:13px;border:1.5px solid var(--acc);color:var(--acc);border-radius:99px;padding:2px 10px}
+.bar{height:6px;background:var(--soft);border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.bar>i{display:block;height:100%;background:var(--ink);transition:width .4s}
+@media(prefers-reduced-motion:reduce){.bar>i{transition:none}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.owe{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(44px,13vw,56px);line-height:.9;margin:6px 0;font-variant-numeric:tabular-nums}
+.ppl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1.5px dashed var(--line)}
+.stat{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;font-size:12px;text-align:center;padding:7px 12px}
+.file{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.lnk{background:none;border:0;color:var(--acc);text-decoration:underline;padding:4px;min-height:auto;font-weight:700}
+small{font-size:13px;color:var(--mute)}
+.rcpt{position:sticky;top:0;z-index:5;background:var(--paper);border:1.5px solid var(--soft);border-radius:18px;padding:10px;margin:0 0 14px;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.rcpt .win{max-height:34vh;overflow:auto;border-radius:10px;background:#fff;margin-top:8px}
+.rcpt img,.ov img{display:block;width:100%;height:auto}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(40,34,28,.92);display:flex;flex-direction:column}
+.ov .bar2{display:flex;justify-content:space-between;gap:8px;padding:10px}
+.ov .win{flex:1;overflow:auto}
+.ov.z img{width:220%;max-width:none}
+.sheet{margin:auto 10px 10px;background:var(--sheet);border-radius:26px;padding:22px 20px;max-height:88vh;overflow:auto}
+.act{position:fixed;left:0;right:0;bottom:30px;z-index:6;padding:10px 14px;background:linear-gradient(transparent,var(--bg) 30%)}
+.act>div{max-width:532px;margin:0 auto}
+.big2{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(28px,8.5vw,34px);line-height:1.05;font-variant-numeric:tabular-nums}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 6px}
+.sum>div{background:var(--butter);border-radius:16px;padding:12px 14px}
+.sum .un{background:var(--blush);color:#8a2a1a}
+.link{font-size:14px;word-break:break-all;background:#fff;border:1.5px solid var(--soft);border-radius:12px;padding:10px 12px;margin:8px 0}
+.done{width:68px;height:68px;border-radius:99px;background:var(--mine);color:var(--ok);display:flex;align-items:center;justify-content:center}
+</style></head><body><div id="root"></div>
+<script type="application/json" id="state">{"v":1,"stage":"setup","name":"","people":[],"payer":null,"items":[],"tax":0,"tip":0,"receiptSubtotal":null,"coverBday":true,"setupStep":"name"}</script>
+<script id="app-src">
+{
+const root=document.getElementById('root');
+let S=null;try{S=JSON.parse(document.getElementById('state').textContent)}catch(e){}
+if(!S||typeof S!=='object')S={v:1,stage:'setup',name:'',people:[],payer:null,items:[],tax:0,tip:0,receiptSubtotal:null,coverBday:true};
+S.people=S.people||[];S.items=S.items||[];S.coverBday=false;S.people.forEach(p=>p.bday=false);
+let assets=null,artifact=null,sample=null,ready=false,saving=false,readOnly=false;
+const ui={parsing:false,msg:'',err:'',copied:false,imgOK:false,newName:''};
+const LS='billsplit_me';
+try{ui.me=localStorage.getItem(LS)}catch(e){ui.me=null}
+const uid=()=>Math.random().toString(36).slice(2,9);
+const r2=n=>Math.round((+n||0)*100)/100;
+const money=n=>(n<0?'-$':'$')+Math.abs(r2(n)).toFixed(2);
+const P=id=>S.people.find(p=>p.id===id);
+const nm=id=>(P(id)||{}).name||'Someone';
+function me(){return ui.me&&P(ui.me)?ui.me:null}
+function setMe(id){ui.me=id;try{localStorage.setItem(LS,id)}catch(e){}render()}
+const isPayer=()=>!!me()&&me()===S.payer;
+
+function h(t,p,...c){const e=document.createElement(t);if(p)for(const k in p){const v=p[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k in e)e[k]=v;else e.setAttribute(k,v===true?'':v)}
+c.flat(9).forEach(x=>{if(x==null||x===false)return;e.append(x instanceof Node?x:document.createTextNode(String(x)))});return e}
+
+function itemsTotal(){return r2(S.items.reduce((a,i)=>a+(+i.price||0),0))}
+function compute(){
+  const sub={};S.people.forEach(p=>sub[p.id]=0);
+  let claimed=0;
+  S.items.forEach(it=>{it.claims=(it.claims||[]).filter(c=>P(c));if(it.claims.length){claimed+=+it.price||0;const sh=(+it.price||0)/it.claims.length;it.claims.forEach(c=>sub[c]+=sh)}});
+  const adj={...sub},cover={};S.people.forEach(p=>cover[p.id]=0);
+  const bd=S.people.filter(p=>p.bday),others=S.people.filter(p=>!p.bday);
+  if(S.coverBday&&bd.length&&others.length){const t=bd.reduce((a,p)=>a+sub[p.id],0);bd.forEach(p=>adj[p.id]=0);others.forEach(p=>{cover[p.id]=t/others.length;adj[p.id]+=t/others.length})}
+  const base=itemsTotal(),extras=(+S.tax||0)+(+S.tip||0);
+  const out={};S.people.forEach(p=>{const ex=base?extras*adj[p.id]/base:0;out[p.id]={items:sub[p.id],cover:cover[p.id],extras:ex,total:r2(adj[p.id]+ex)}});
+  return {per:out,claimed:r2(claimed),total:itemsTotal(),unclaimed:S.items.filter(i=>!i.claims.length)};
+}
+
+let saveT=null;
+function commit(){render();clearTimeout(saveT);saveT=setTimeout(publish,500)}
+function buildDoc(){
+  const css=document.getElementById('app-style').textContent,src=document.getElementById('app-src').textContent;
+  const json=JSON.stringify(S).replace(/</g,'\\u003c');
+  return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tabby</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Courier+Prime:wght@400;700&display=swap"><style id="app-style">'+css+'</style></head><body><div id="root"></div><script type="application/json" id="state">'+json+'<\/script><script id="app-src">'+src+'<\/script></body></html>';
+}
+async function publish(){
+  if(!artifact||readOnly)return;saving=true;ui.err='';renderStat();
+  try{await artifact.publish(buildDoc())}catch(e){const c=e&&e.code;if(c==='not_granted'||c==='not_writer'){readOnly=true}else if(c!=='conflict'){ui.err='Could not save that change — try again.'}}
+  saving=false;render();
+}
+
+async function shrink(f){try{const b=await createImageBitmap(f),s=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||f),'image/jpeg',.85))}catch(e){return f}}
+async function parseReceipt(file){
+  if(!file||!sample)return;ui.parsing=true;ui.msg='Reading the receipt…';render();
+  try{
+    const img=await shrink(file);try{if(ui.receiptUrl)URL.revokeObjectURL(ui.receiptUrl);ui.receiptUrl=URL.createObjectURL(img)}catch(e){}
+    if(assets){try{const a=await assets.upload(img);if(a&&a.id)S.receiptImg=a.id}catch(e){}}
+    const prompt='Read this restaurant receipt photo. Return ONLY JSON, no prose: {"items":[{"name":string,"qty":number,"unit_price":number}],"subtotal":number|null,"tax":number|null,"tip":number|null,"total":number|null}. unit_price is the price of ONE unit (qty 3 with line total 27 means unit_price 9). Leave subtotal, tax, tip, total, discounts and payment lines out of items. Priced modifiers are their own items. Plain numbers, no currency symbols. Use null for anything not printed. If unreadable return {"items":[]}.';
+    let out;
+    if(typeof sample.json==='function')out=await sample.json(prompt,{images:[img]});
+    else{const r=await sample(prompt,{images:[img]});const t=r.text||'';out=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
+    const items=[];(out&&out.items||[]).forEach(it=>{const q=Math.max(1,Math.min(30,Math.round(+it.qty||1))),p=+it.unit_price;if(!isFinite(p))return;for(let i=0;i<q;i++)items.push({id:uid(),name:String(it.name||'Item').slice(0,60)+(q>1?' ('+(i+1)+'/'+q+')':''),price:r2(p),claims:[]})});
+    if(!items.length)throw{code:'empty'};
+    S.items=items;S.setupStep='review';S.tax=r2(out.tax);S.tip=r2(out.tip);S.receiptSubtotal=out.subtotal!=null&&isFinite(+out.subtotal)?r2(out.subtotal):null;
+    ui.msg='Found '+items.length+' items. Check them against the receipt below.'+(S.tip?'':' Add the tip if it went on the card machine.');
+  }catch(e){const c=e&&e.code;ui.msg=c==='not_granted'?'Receipt reading isn\'t available here. Add items by hand below.':c==='rate_limited'?'Too many tries. Wait a minute, then retry.':'Couldn\'t read that photo. Try a flatter, brighter shot, or add items by hand.'}
+  ui.parsing=false;commit();
+}
+function loadDemo(){
+  S.items=[['Burrata',18],['Calamari',17],['Margherita pizza',21],['Rigatoni',24],['Steak frites',38],['Caesar salad',16],['Peroni',9],['Peroni',9],['House red (glass)',14],['House red (glass)',14],['House red (glass)',14],['Prosecco (bottle)',58],['Tiramisu',12]].map(([n,p])=>({id:uid(),name:n,price:p,claims:[]}));
+  const s=itemsTotal();S.tax=r2(s*.13);S.tip=r2(s*.18);S.receiptSubtotal=s;S.setupStep='review';ui.msg='Sample receipt loaded.';commit();
+}
+function newPerson(n){return {id:uid(),name:String(n).trim().slice(0,30),bday:false,done:false,paid:false,sent:false,paidAmount:null}}
+function joinAs(n){n=String(n||'').trim();if(!n)return;const ex=S.people.find(p=>p.name.toLowerCase()===n.toLowerCase());if(ex){setMe(ex.id);return}const p=newPerson(n);S.people.push(p);ui.newName='';setMe(p.id);commit()}
+const steps=['name','receipt','review'];
+function stepper(cur){return h('div',{class:'row',style:'gap:6px;margin-bottom:14px'},steps.map((k,i)=>h('div',{style:'flex:1;height:6px;border-radius:99px;background:'+(steps.indexOf(cur)>=i?'var(--acc)':'var(--line)')})))}
+
+/* ---------- views ---------- */
+function whoBar(){
+  if(S.stage==='setup')return null;
+  if(!me())return h('div',{class:'card check'},h('h2',null,'Join the bill'),h('p',{class:'sub'},'Add your name, then tap everything you had.'),
+    h('form',{class:'row',style:'flex-wrap:nowrap',onsubmit:e=>{e.preventDefault();joinAs(ui.newName)}},h('input',{placeholder:'Your name',value:ui.newName,autocomplete:'given-name',oninput:e=>ui.newName=e.target.value}),h('button',{class:'acc',type:'submit',disabled:S.stage==='locked'},'Join')),
+    S.people.length?[h('p',{class:'sub',style:'margin:12px 0 6px'},'Already joined? Tap your name.'),h('div',{class:'chips'},S.people.map(p=>h('button',{class:'sm',onclick:()=>setMe(p.id)},p.name)))]:null);
+  return h('div',{class:'row between',style:'margin-bottom:12px'},h('small',null,'You\'re ',h('b',null,nm(me())),isPayer()?' · you paid the bill':''),h('button',{class:'lnk',onclick:()=>{ui.me=null;try{localStorage.removeItem(LS)}catch(e){}render()}},'Not you?'));
+}
+function setupView(){
+  const step=S.setupStep||'name';
+  if(S.payer&&!isPayer())return [h('div',{class:'card check'},h('h2',null,nm(S.payer)+' is still setting up the bill'),h('p',{class:'sub',style:'margin:0'},'Check back in a minute. This page updates on its own.')),
+    h('button',{class:'lnk',onclick:()=>{setMe(S.payer)}},'I\'m '+nm(S.payer))];
+  if(step==='name')return [stepper(step),h('form',{class:'card',onsubmit:e=>{e.preventDefault();const f=e.target;const bn=f.elements.bn.value.trim(),yn=f.elements.yn.value.trim(),em=f.elements.em.value.trim();if(!bn||!yn||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return;S.name=bn.slice(0,60);S.payEmail=em.slice(0,100);let p=S.payer&&P(S.payer);if(p)p.name=yn.slice(0,30);else{p=newPerson(yn);S.people.push(p);S.payer=p.id}setMe(p.id);S.setupStep='receipt';commit()}},
+    h('h2',null,'Name the bill'),
+    h('label',{class:'sub',style:'display:block;margin:0 0 4px'},'Bill name'),h('input',{name:'bn',value:S.name||'',placeholder:'e.g. Sam\'s 30th',required:true}),
+    h('label',{class:'sub',style:'display:block;margin:12px 0 4px'},'Your name (you paid)'),h('input',{name:'yn',value:S.payer?nm(S.payer):'',placeholder:'e.g. Alex',required:true,autocomplete:'given-name'}),
+    h('label',{class:'sub',style:'display:block;margin:12px 0 4px'},'Your e-Transfer email'),h('input',{name:'em',type:'email',value:S.payEmail||'',placeholder:'you@example.com',required:true,autocomplete:'email',inputMode:'email'}),h('small',null,'Guests see this after they settle up so they know where to send the money.'),
+    h('button',{class:'pri wide',type:'submit',style:'margin-top:16px'},'Next: upload receipt →'))];
+  if(step==='receipt')return [stepper(step),h('div',{class:'card check'},h('h2',null,'Upload the receipt'),h('p',{class:'sub'},'Take a flat, well-lit photo of the itemized bill. We\'ll pull out every item for you to check.'),
+      sample&&ui.imgOK?h('label',{class:'file wide'},h('button',{class:'acc wide',type:'button',tabIndex:-1,disabled:ui.parsing},ui.parsing?'Reading the receipt…':'📷 Upload receipt photo'),h('input',{type:'file',accept:'image/*',disabled:ui.parsing,onchange:e=>parseReceipt(e.target.files[0])})):h('p',{class:'warn'},ready?'Photo reading isn\'t available here. Enter items by hand instead.':'Loading…'),
+      ui.msg?h('p',{class:'sub',style:'margin:10px 0 0'},ui.msg):null,
+      h('div',{class:'row between',style:'margin-top:12px'},h('button',{class:'lnk',onclick:()=>{S.setupStep='review';commit()}},'Enter items by hand'),h('button',{class:'lnk',onclick:loadDemo},'Use a sample receipt'))),
+    h('button',{class:'lnk',onclick:()=>{S.setupStep='name';commit()}},'← Back')];
+  const s=itemsTotal(),total=r2(s+(+S.tax||0)+(+S.tip||0));
+  const ok=S.items.length&&S.items.every(i=>isFinite(+i.price)&&+i.price>=0);
+  return [stepper(step),
+    ui.msg?h('p',{class:'sub'},ui.msg):null,receiptPanel(),
+    rSrc()?null:h('p',{class:'sub'},S.items.length?'No receipt photo for this bill.':''),
+    h('div',{class:'card check'},h('h2',null,'Confirm the items'),h('p',{class:'sub'},'Fix any names or prices the photo got wrong. Lines like "3 × beer" are split into separate items so different people can claim each one.'),
+      S.items.length?null:h('p',{class:'sub'},'No items yet.'),
+      S.items.map(it=>h('div',{class:'irow'},h('input',{value:it.name,'aria-label':'Item name',onchange:e=>{it.name=e.target.value.slice(0,60);commit()}}),h('input',{value:it.price,type:'number',step:'0.01',inputMode:'decimal',class:'price','aria-label':'Price',onchange:e=>{it.price=r2(e.target.value);commit()}}),h('button',{class:'x',onclick:()=>{S.items=S.items.filter(x=>x!==it);commit()},'aria-label':'Delete item'},'×'))),
+      h('button',{class:'sm',onclick:()=>{S.items.push({id:uid(),name:'New item',price:0,claims:[]});commit()}},'+ Add item'),
+      h('div',{style:'margin-top:14px'},
+        h('div',{class:'tot'},h('span',null,'Items'),h('b',null,money(s))),
+        S.receiptSubtotal!=null&&Math.abs(S.receiptSubtotal-s)>.009?h('div',{class:'warn'},'Receipt subtotal says '+money(S.receiptSubtotal)+'. Items are off by '+money(s-S.receiptSubtotal)+'.'):S.receiptSubtotal!=null?h('small',{class:'good'},'✓ Matches the receipt subtotal'):null,
+        h('div',{class:'tot'},h('span',null,'Tax'),h('div',{class:'row'},h('button',{class:'sm',onclick:()=>{S.tax=r2(s*.13);commit()}},'13% HST'),h('input',{value:S.tax,type:'number',step:'0.01',inputMode:'decimal',class:'price',style:'width:100px','aria-label':'Tax',onchange:e=>{S.tax=r2(e.target.value);commit()}}))),
+        h('div',{class:'tot'},h('span',null,'Tip'),h('div',{class:'row'},[15,18,20].map(p=>h('button',{class:'sm',onclick:()=>{S.tip=r2(s*p/100);commit()}},p+'%')),h('input',{value:S.tip,type:'number',step:'0.01',inputMode:'decimal',class:'price',style:'width:100px','aria-label':'Tip',onchange:e=>{S.tip=r2(e.target.value);commit()}}))),
+        h('div',{class:'tot big'},h('span',null,'Total charged'),h('b',null,money(total))),
+        h('small',null,'Make this match what was charged to your card. Tip % is on the pre-tax items.'))),
+    h('button',{class:'pri wide',disabled:!ok,onclick:()=>{S.stage='claim';ui.msg='';ui.showShare=true;commit()}},'Looks right. Open the bill →'),
+    h('button',{class:'lnk',style:'margin-top:8px',onclick:()=>{S.setupStep='receipt';commit()}},'← Back to receipt')];
+}
+function rSrc(){return S.receiptImg?'/_blob/'+encodeURIComponent(S.receiptImg):ui.receiptUrl||null}
+function receiptPanel(){const src=rSrc();if(!src)return null;
+  return h('div',{class:'rcpt'},h('div',{class:'row between'},h('b',null,'🧾 Receipt'),h('div',{class:'row'},h('button',{class:'sm',onclick:()=>{ui.ov=true;ui.zoom=false;render()}},'Full screen'),h('button',{class:'sm',onclick:()=>{ui.hideR=!ui.hideR;render()}},ui.hideR?'Show':'Hide'))),
+    ui.hideR?null:h('div',{class:'win'},h('img',{src,alt:'Receipt photo',onclick:()=>{ui.ov=true;render()}})));}
+function overlay(){const src=rSrc();if(!ui.ov||!src)return null;
+  return h('div',{class:'ov'+(ui.zoom?' z':''),role:'dialog','aria-label':'Receipt'},h('div',{class:'bar2'},h('button',{class:'sm',onclick:()=>{ui.zoom=!ui.zoom;render()}},ui.zoom?'Zoom out':'Zoom in'),h('button',{class:'sm',onclick:()=>{ui.ov=false;render()}},'Close ✕')),h('div',{class:'win'},h('img',{src,alt:'Receipt photo'})));}
+const LINK='https://claude.ai/artifact/CmJD57gj9LkP1KsSr3yrHY';
+async function copy(txt,key){try{await navigator.clipboard.writeText(txt);ui[key]=true}catch(e){ui[key]='fail'}render();setTimeout(()=>{ui[key]=false;render()},2000)}
+function shareCard(){
+  const msg='Join the bill for '+(S.name||'dinner')+' 🎉 Open the link, add your name, tap what you had and settle up. Totals include tax & tip.\n'+LINK;
+  if(ui.showShare===false)return h('button',{class:'sm',style:'margin-bottom:12px',onclick:()=>{ui.showShare=true;render()}},'🔗 Invite the table');
+  return h('div',{class:'card check'},h('div',{class:'row between'},h('h2',{style:'margin:0'},'Invite the table'),h('button',{class:'lnk',onclick:()=>{ui.showShare=false;render()}},'Hide')),
+    h('p',{class:'sub',style:'margin:6px 0 0'},'Send this link to the group chat. Everyone adds their name and claims what they had.'),
+    h('div',{class:'link'},LINK),
+    h('div',{class:'row'},h('button',{class:'acc',onclick:()=>copy(LINK,'cL')},ui.cL===true?'Copied ✓':ui.cL==='fail'?'Copy blocked: select the link':'🔗 Copy link'),
+      h('button',{onclick:()=>copy(msg,'cM')},ui.cM===true?'Copied ✓':ui.cM==='fail'?'Copy blocked':'Copy invite message')),
+    h('small',null,'Guests need to be signed in to Claude, and you need to share this page with them from the share button at the top.'));
+}
+function payBox(amt){if(!S.payEmail)return null;
+  return h('div',{style:'margin-top:10px'},h('div',{class:'sub',style:'margin:0 0 4px'},'Send by Interac e-Transfer to'),h('div',{class:'link',style:'margin:0 0 8px;font-weight:600'},S.payEmail),
+    h('div',{class:'row'},h('button',{class:'sm acc',onclick:()=>copy(S.payEmail,'cE')},ui.cE===true?'Copied ✓':ui.cE==='fail'?'Copy blocked':'Copy email'),h('button',{class:'sm',onclick:()=>copy(r2(amt).toFixed(2),'cA')},ui.cA===true?'Copied ✓':ui.cA==='fail'?'Copy blocked':'Copy '+money(amt))));}
+function lockSheet(c){const m=me();if(!ui.review||!m)return null;const p=P(m),t=c.per[m],mine=S.items.filter(i=>i.claims.includes(m));
+  return h('div',{class:'ov',style:'background:rgba(40,34,28,.45)'},h('div',{class:'sheet'},h('small',null,'↳ your items · '+(S.name||'dinner')),
+    h('h2',{style:'font-size:40px;line-height:.95;margin:10px 0 8px'},'Confirm your items'),h('p',{class:'sub'},'Check these are right, then settle up. Your total includes your share of tax and tip.'),
+    mine.length?mine.map(i=>h('div',{class:'tot'},h('span',null,h('b',null,i.name),i.claims.length>1?h('div',null,h('span',{class:'pill'},'split w/ '+i.claims.filter(x=>x!==m).map(x=>nm(x).toLowerCase()).join(', '))):null),h('b',null,money(i.price/i.claims.length)))):h('p',{class:'warn'},'You haven\'t claimed anything yet.'),
+    t.cover?h('div',{class:'tot'},h('span',null,'🎂 Birthday share'),h('b',null,money(t.cover))):null,
+    p.bday&&S.coverBday?h('div',{class:'tot'},h('span',null,'🎂 Covered by the table'),h('b',null,money(-t.items))):null,
+    h('div',{class:'tot'},h('span',null,'Tax & tip'),h('b',null,money(t.extras))),
+    h('div',{class:'check',style:'border-radius:18px;padding:14px 16px;margin-top:12px;display:flex;justify-content:space-between;align-items:flex-end'},h('span',null,m===S.payer?'your share':'you\'ll owe '+nm(S.payer).toLowerCase()),h('span',{class:'owe',style:'margin:0;font-size:44px'},money(t.total))),
+    
+    h('button',{class:'acc wide',style:'margin-top:12px',disabled:!mine.length&&!p.bday,onclick:()=>{p.done=true;ui.review=false;commit()}},'✓ Settle up'),
+    h('button',{class:'wide',style:'margin-top:8px',onclick:()=>{ui.review=false;render()}},'Keep editing')));}
+function claimView(){
+  const c=compute(),m=me(),pct=c.total?Math.min(100,c.claimed/c.total*100):0,notDone=S.people.filter(p=>!p.done);
+  const charged=r2(c.total+(+S.tax||0)+(+S.tip||0)),un=r2(c.total-c.claimed),guests=S.people.length;
+  const out=[];
+  if(m&&P(m).done&&m!==S.payer){const t=c.per[m],mine=S.items.filter(i=>i.claims.includes(m));
+    out.push(h('div',{style:'margin:4px 0 18px'},h('div',{class:'done'},h('span',{class:'cond',style:'font-size:34px'},'✓')),h('h1',{style:'margin-top:14px'},'You\'re settled up.'),h('p',{style:'margin:0'},'now send '+nm(S.payer).toLowerCase()+' your share!!')),
+      h('div',{class:'card check'},h('div',{class:'row between',style:'align-items:flex-end'},h('small',null,'amount'),h('span',{class:'owe',style:'margin:0'},money(t.total))),
+        S.payEmail?h('div',{style:'border-top:1.5px dashed #d9cfa6;margin-top:12px;padding-top:12px'},h('small',null,'↳ interac e-transfer to'),h('div',{style:'font-size:18px;font-weight:700;word-break:break-all'},S.payEmail)):null,
+        h('div',{class:'sum',style:'margin:14px 0 0;background:none'},h('button',{class:'acc',onclick:()=>copy(S.payEmail||'','cE'),disabled:!S.payEmail},ui.cE===true?'copied ✓':'copy email'),h('button',{onclick:()=>copy(t.total.toFixed(2),'cA')},ui.cA===true?'copied ✓':'copy '+money(t.total)))),
+      h('div',{style:'padding:0 4px;margin-bottom:18px'},h('small',null,'↳ your tab'),
+        mine.map(i=>h('div',{class:'tot',style:'border:0'},h('span',null,h('b',null,i.name),i.claims.length>1?h('div',null,h('span',{class:'pill'},'split w/ '+i.claims.filter(x=>x!==m).map(x=>nm(x).toLowerCase()).join(', '))):null),h('b',null,money(i.price/i.claims.length)))),
+        h('div',{class:'tot',style:'color:var(--mute);border-bottom:0;border-top:1.5px dashed var(--line);margin-top:4px'},h('span',null,'tax + tip'),h('span',null,money(t.extras))),
+        h('div',{class:'tot',style:'border:0;font-weight:700'},h('span',null,'total'),h('span',null,money(t.total))),
+        h('button',{class:'lnk',onclick:()=>{P(m).done=false;commit()}},'edit my items')));}
+  if(isPayer())out.push(shareCard());
+  out.push(h('div',{class:'card check'},h('div',{class:'row between'},h('h2',{style:'margin:0'},'Bill summary'),rSrc()?h('button',{class:'sm',onclick:()=>{ui.ov=true;ui.zoom=false;render()}},'🧾 Receipt'):null),
+    h('div',{class:'sum'},h('div',null,h('small',null,'Bill total'),h('div',{class:'big2'},money(charged)),h('small',null,S.items.length+' items, incl. tax & tip')),
+      h('div',{class:un>0?'un':''},h('small',{style:'color:inherit'},'Unclaimed'),h('div',{class:'big2'},money(un)),h('small',{style:'color:inherit'},c.unclaimed.length?c.unclaimed.length+' item'+(c.unclaimed.length>1?'s':'')+' left, before tax & tip':'✓ All claimed'))),
+    h('div',{class:'bar'},h('i',{style:'width:'+pct+'%'})),
+    h('small',null,money(c.claimed)+' of '+money(c.total)+' in items claimed · '+(guests-notDone.length)+' of '+guests+' settled up')));
+  if(ui.blocked)out.push(h('div',{class:'warn'},ui.blocked));
+  out.push(h('div',null,S.items.map(it=>{const mine=m&&it.claims.includes(m),n=it.claims.length,iLocked=m&&P(m).done,lockedBy=it.claims.filter(x=>x!==m&&P(x)&&P(x).done);
+    return h('button',{class:'item'+(mine?' on':'')+(n?'':' un'),disabled:!m||iLocked||S.stage!=='claim',onclick:()=>{
+        if(!mine&&lockedBy.length){ui.blocked=it.name+' was already settled by '+lockedBy.map(nm).join(', ')+'. Ask them to tap "Edit my items" to share it.';render();setTimeout(()=>{ui.blocked='';render()},4000);return}
+        it.claims=mine?it.claims.filter(x=>x!==m):[...it.claims,m];commit()}},
+      h('div',{class:'txt'},h('div',{class:'nm'},it.name),h('div',{class:'who'},n?it.claims.map(x=>(x===m?'you':nm(x))+(P(x)&&P(x).done&&x!==m?' ✓':'')).join(' + ')+(n>1?' · '+money(it.price/n)+' each':''):'nobody yet')),
+      h('div',{class:'price'},money(it.price)),
+      mine?h('span',{class:'dot me','aria-hidden':'true'},'✓'):n?h('span',{class:'dot av','aria-hidden':'true'},nm(it.claims[0]).slice(0,2).toLowerCase()):h('span',{class:'dot add','aria-hidden':'true'},'+'))})));
+  out.push(h('div',{class:'card'},h('h2',null,'The table'),S.people.map(p=>h('div',{class:'ppl'},h('span',null,p.name,p.bday?' 🎂':'',p.id===S.payer?' ★':''),h('small',null,p.done?'✓ settled up':'claiming…'),h('span',{class:'price'},(p.done?'✓ ':'')+money(c.per[p.id].total))))));
+  if(isPayer())out.push(h('div',{class:'card check'},h('h2',null,'Finish the bill'),
+    c.unclaimed.length?h('div',{class:'warn'},money(un)+' still unclaimed: '+c.unclaimed.map(i=>i.name).join(', ')):notDone.length?h('p',{class:'sub'},'Not settled up yet: '+notDone.map(p=>p.name).join(', ')+'. You can finalize anyway.'):h('p',{class:'good'},'Everything is claimed and everyone has settled up.'),
+    h('button',{class:'pri wide',disabled:!!c.unclaimed.length,onclick:()=>{S.people.forEach(p=>p.done=true);S.stage='locked';commit()}},'Finalize & send totals'),
+    h('button',{class:'lnk',style:'margin-top:8px',onclick:()=>{S.stage='setup';commit()}},'Back to edit the receipt')));
+  if(m){const p=P(m),t=c.per[m],n=S.items.filter(i=>i.claims.includes(m)).length;
+    out.push(p.done&&m!==S.payer?null:h('div',{class:'act'},h('div',null,p.done?h('div',{class:'card',style:'margin:0;box-shadow:0 4px 14px rgba(0,0,0,.25)'},h('div',{class:'row between'},h('span',null,'✓ Settled up. '+(m===S.payer?'Your share: ':'You owe '+nm(S.payer)+' '),h('b',null,money(t.total))),h('button',{class:'sm',onclick:()=>{p.done=false;commit()}},'Edit my items')),m===S.payer||t.total<=0?null:payBox(t.total))
+      :h('button',{class:'acc wide',style:'min-height:52px;box-shadow:0 4px 14px rgba(0,0,0,.25)',disabled:!n&&!p.bday,onclick:()=>{ui.review=true;render()}},n?'Review & settle up · '+n+' item'+(n>1?'s':'')+' · '+money(t.total):'Tap what you had above'))));
+    out.push(lockSheet(c));}
+  return out;
+}
+function lockedView(){
+  const c=compute(),m=me(),payer=nm(S.payer),out=[];
+  const owed=S.people.filter(p=>p.id!==S.payer).reduce((a,p)=>a+c.per[p.id].total,0);
+  if(m&&m===S.payer){const got=S.people.filter(p=>p.id!==S.payer&&p.paid).reduce((a,p)=>a+c.per[p.id].total,0);
+    out.push(h('div',{class:'card check'},h('small',null,'You\'re owed'),h('div',{class:'owe'},money(owed)),h('small',null,money(got)+' received so far · your own share is '+money(c.per[m].total))));}
+  else if(m){const p=P(m),t=c.per[m];
+    out.push(h('div',{class:'card check'},h('small',null,'You owe '+payer),h('div',{class:'owe'},money(t.total)),
+      h('div',{class:'tot'},h('span',null,'Your items'),h('b',null,money(t.items))),
+      t.cover?h('div',{class:'tot'},h('span',null,'🎂 Birthday share'),h('b',null,money(t.cover))):null,
+      p.bday&&S.coverBday?h('div',{class:'tot'},h('span',null,'🎂 Covered by the table'),h('b',null,money(-t.items))):null,
+      h('div',{class:'tot'},h('span',null,'Tax & tip'),h('b',null,money(t.extras))),
+      p.paidAmount!=null&&Math.abs(p.paidAmount-t.total)>.009?h('div',{class:'warn'},'You already paid '+money(p.paidAmount)+'. '+(p.paidAmount>t.total?payer+' owes you '+money(p.paidAmount-t.total)+'.':'Send '+money(t.total-p.paidAmount)+' more.')):null,
+      t.total>0&&S.payEmail?h('div',{class:'link',style:'margin:12px 0 0'},'e-Transfer to ',h('b',null,S.payEmail),' ',h('button',{class:'sm',onclick:()=>copy(S.payEmail,'cE')},ui.cE===true?'Copied ✓':'Copy email')):null,
+      t.total>0?h('div',{class:'row',style:'margin-top:12px'},
+        h('button',{class:'pri',onclick:async()=>{try{await navigator.clipboard.writeText(t.total.toFixed(2));ui.copied=true}catch(e){ui.copied='fail'}render();setTimeout(()=>{ui.copied=false;render()},2000)}},ui.copied===true?'Copied ✓':ui.copied==='fail'?'Copy blocked: '+t.total.toFixed(2):'Copy amount'),
+        p.paid?h('span',{class:'good'},'✓ '+payer+' got it'):h('button',{class:p.sent?'on':'',onclick:()=>{p.sent=!p.sent;commit()}},p.sent?'✓ Sent (tap to undo)':'I\'ve sent the e-Transfer')):null));}
+  const sum=r2(S.people.reduce((a,p)=>a+c.per[p.id].total,0)),charged=r2(c.total+(+S.tax||0)+(+S.tip||0));
+  out.push(h('div',{class:'card'},h('div',{class:'row between'},h('h2',{style:'margin:0 0 10px'},'Final totals'),rSrc()?h('button',{class:'sm',onclick:()=>{ui.ov=true;render()}},'🧾 Receipt'):null),S.people.map(p=>{const t=c.per[p.id].total;
+    return h('div',{class:'ppl'},h('span',null,p.name,p.bday?' 🎂':'',p.id===S.payer?' ★':''),
+      p.id===S.payer?h('small',null,'paid the bill'):p.paid?h('small',{class:'good'},'✓ paid'):isPayer()&&t>0?h('button',{class:'sm',onclick:()=>{p.paid=true;p.paidAmount=t;commit()}},p.sent?'Sent · confirm':'Mark paid'):h('small',null,t>0?(p.sent?'sent':'unpaid'):'nothing owed'),
+      h('span',{class:'price'},money(t)))}),
+    h('div',{class:'tot',style:'margin-top:6px'},h('span',null,'Shares add up to'),h('b',null,money(sum))),
+    h('div',{class:'tot'},h('span',null,'Charged to the card'),h('b',null,money(charged))),
+    Math.abs(sum-charged)>.02?h('div',{class:'warn'},'Shares and the bill differ by '+money(sum-charged)+'.'):h('small',null,'Rounding pennies go to the payer.')));
+  if(isPayer())out.push(h('button',{class:'wide',onclick:()=>{S.stage='claim';S.people.forEach(p=>{if(p.paid)p.paidAmount=p.paidAmount??c.per[p.id].total});commit()}},'Reopen to fix something'),h('p',{class:'sub',style:'text-align:center;margin-top:8px'},'Anyone who already paid will see the difference.'));
+  return out;
+}
+function renderStat(){const el=document.getElementById('stat');if(!el)return;
+  el.textContent=ui.err?ui.err:!ready?'Connecting…':readOnly?'View only. You can\'t change this bill.':!artifact?'Preview only. Changes stay on this device.':saving?'Saving…':'Live. Everyone with this link sees the same bill.'}
+function render(){
+  const stageLbl={setup:'Step 1 · Set up the bill',claim:'Step 2 · Claim',locked:'Step 3 · Settle up'}[S.stage]||'';
+  const body=S.stage==='claim'?claimView():S.stage==='locked'?lockedView():setupView();
+  const y=window.scrollY;
+  root.replaceChildren(...[h('div',{class:'row between',style:'margin-bottom:14px'},h('span',{class:'wm'},'tabby'),me()?h('span',{class:'sm',style:'font-size:13px;border:1.5px solid var(--ink);padding:4px 12px;border-radius:99px'},'you\'re '+nm(me()).toLowerCase()):null),h('p',{class:'sub',style:'margin:0'},stageLbl),h('h1',null,S.stage==='claim'?'Claim your items':S.name||'New tabby'),h('p',{class:'sub'},S.stage==='locked'?'The bill is final. These totals won\'t change.':S.stage==='setup'?'Set up the bill, then share it with the table.':(S.name||'Dinner')+' · '+nm(S.payer)+' paid. Tap what you had, then settle up.'),whoBar(),body,overlay(),h('div',{class:'stat',id:'stat'})].flat(9).filter(x=>x!=null&&x!==false));
+  try{window.scrollTo(0,y)}catch(e){};renderStat();
+}
+render();
+(async()=>{
+  const use=n=>window.claude&&typeof window.claude.use==='function'?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+  [artifact,sample,assets]=await Promise.all([use('artifact'),use('sample'),use('assets')]);
+  if(sample){try{ui.imgOK=typeof sample.limits==='function'?!!(await sample.limits()).images:true}catch(e){ui.imgOK=true}}
+  ready=true;render();
+})();
+}
+</script></body></html>

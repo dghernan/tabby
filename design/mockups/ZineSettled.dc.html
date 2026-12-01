@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tabby · Zine settled</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+body{margin:0}
+a{color:#c43d27}a:hover{color:#9e2f1d}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#fdfaf4;color:#1c1c1c;font-family:'Courier Prime',monospace;position:relative;overflow:hidden;padding:20px 20px 0;display:flex;flex-direction:column;gap:16px">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <span style="font-family:'Barlow Condensed',sans-serif;font-size:28px">tabby</span>
+    <span style="font-size:13px;border:1.5px solid #1c1c1c;padding:5px 12px;border-radius:99px">sam's 30th</span>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px">
+    <span style="width:68px;height:68px;border-radius:99px;background:#dcefe2;color:#2f5d46;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 14 14"><path d="M2 7.5l3 3 7-7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+    <h1 style="margin:6px 0 0;font-family:'Barlow Condensed',sans-serif;font-size:50px;line-height:.92">You're settled up.</h1>
+    <span style="font-size:16px">now send alex your share!!</span>
+  </div>
+  <div style="background:#f7efcf;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end"><span style="font-size:14px;color:#5f5a52">amount</span><span style="font-family:'Barlow Condensed',sans-serif;font-size:44px;line-height:.9">$43.23</span></div>
+    <div style="display:flex;flex-direction:column;gap:4px;border-top:1.5px dashed #d9cfa6;padding-top:12px"><span style="font-size:14px;color:#5f5a52">↳ interac e-transfer to</span><span style="font-size:18px;font-weight:700;word-break:break-all">alex@example.com</span></div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+      <button style="all:unset;box-sizing:border-box;text-align:center;background:{{accent}};color:#fff;border-radius:99px;padding:13px 8px;font-weight:700;font-size:15px">copy email</button>
+      <button style="all:unset;box-sizing:border-box;text-align:center;border:1.5px solid #1c1c1c;background:#fff;border-radius:99px;padding:13px 8px;font-weight:700;font-size:15px">copy $43.23</button>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px;font-size:16px;padding:0 4px">
+    <span style="font-size:14px;color:#5f5a52">↳ your tab</span>
+    <div style="display:flex;justify-content:space-between;gap:8px"><span style="font-weight:700">rigatoni</span><span style="font-weight:700">$24.00</span></div>
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="display:flex;flex-direction:column;gap:6px"><span style="font-weight:700">burrata</span><span style="align-self:flex-start;font-size:13px;border:1.5px solid {{accent}};color:{{accent}};border-radius:99px;padding:3px 10px">split w/ priya</span></span><span style="font-weight:700">$9.00</span></div>
+    <div style="display:flex;justify-content:space-between;gap:8px;color:#5f5a52;border-top:1.5px dashed #d8d2c6;padding-top:12px"><span>tax + tip</span><span>$10.23</span></div>
+    <div style="display:flex;justify-content:space-between;gap:8px;font-weight:700"><span>total</span><span>$43.23</span></div>
+  </div>
+  <div style="position:absolute;left:16px;right:16px;bottom:22px;display:flex;flex-direction:column;gap:10px;align-items:center">
+    <button style="all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;background:#1c1c1c;color:#fff;border-radius:99px;padding:16px 22px;font-weight:700;font-size:17px">i've sent it<span>→</span></button>
+    <a href="ZineClaim.dc.html" style="font-size:15px;font-weight:700;padding:8px">edit my items</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#c43d27","options":["#c43d27","#2f5d46","#2b4bb8","#1c1c1c"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return { accent: this.props.accent ?? '#c43d27' }; }
+}
+</script>
+</body>
+</html>
