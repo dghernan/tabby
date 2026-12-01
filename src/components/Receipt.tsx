@@ -23,22 +23,25 @@ export function ReceiptOverlay({ url, onClose }: { url: string; onClose: () => v
   );
 }
 
-/** Receipt pinned to the top while checking items (setup step 3). */
+/**
+ * Receipt pinned to the top while checking items (setup step 3).
+ * Collapsed to a bar; tap it to preview. The bar (with "hide") stays visible while open.
+ */
 export function ReceiptPanel({ url }: { url: string }) {
-  const [hidden, setHidden] = useState(false);
+  const [open, setOpen] = useState(false);
   const [full, setFull] = useState(false);
   return (
-    <div className="rcpt">
-      <div className="row between">
+    <div className={"rcpt" + (open ? " is-open" : "")}>
+      <button className="rcpt-bar" aria-expanded={open} aria-controls="rcpt-preview" onClick={() => setOpen(!open)}>
         <b>🧾 receipt</b>
-        <div className="row">
-          <button className="btn-sm" onClick={() => setFull(true)}>full screen</button>
-          <button className="btn-sm" onClick={() => setHidden(!hidden)} aria-expanded={!hidden}>{hidden ? "show" : "hide"}</button>
-        </div>
-      </div>
-      {!hidden && (
-        <div className="rcpt-win">
-          <img src={url} alt="receipt photo" onClick={() => setFull(true)} />
+        <span className="rcpt-toggle">{open ? "hide" : "tap to view"}</span>
+      </button>
+      {open && (
+        <div className="rcpt-preview" id="rcpt-preview">
+          <div className="rcpt-win">
+            <img src={url} alt="receipt photo" onClick={() => setFull(true)} />
+          </div>
+          <button className="btn-sm rcpt-full" onClick={() => setFull(true)}>⤢ full screen</button>
         </div>
       )}
       {full && <ReceiptOverlay url={url} onClose={() => setFull(false)} />}

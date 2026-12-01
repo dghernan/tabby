@@ -124,8 +124,14 @@ textarea.iname { resize: none; overflow: hidden; line-height: 1.35; padding-top:
 .linkbox { font-size: 14px; word-break: break-all; background: var(--paper); border: 1.5px solid var(--soft); border-radius: 12px; padding: 10px 12px; margin: 8px 0 10px; }
 
 /* receipt pinned while checking items */
-.rcpt { position: sticky; top: 8px; z-index: 5; background: var(--paper); border: 1.5px solid var(--soft); border-radius: 18px; padding: 10px; margin: 0 0 14px; }
-.rcpt-win { max-height: 34vh; overflow: auto; border-radius: 10px; margin-top: 8px; }
+.rcpt { position: sticky; top: 8px; z-index: 5; background: var(--paper); border: 1.5px solid var(--soft); border-radius: 18px; padding: 4px; margin: 0 0 14px; }
+.rcpt-bar { width: 100%; min-height: 48px; border: 0; border-radius: 14px; background: transparent; padding: 0 12px;
+  display: flex; justify-content: space-between; align-items: center; font-weight: 400; }
+.rcpt-toggle { font-size: 14px; font-weight: 700; color: var(--acc); text-decoration: underline; }
+.rcpt-preview { position: relative; padding: 0 6px 6px; }
+.rcpt-win { max-height: 34vh; overflow: auto; border-radius: 10px; border: 1.5px solid var(--soft); }
+.rcpt-win img { cursor: zoom-in; }
+.rcpt-full { position: absolute; right: 14px; bottom: 14px; background: var(--paper); }
 .rcpt img, .ov img { display: block; width: 100%; height: auto; }
 
 /* full-screen receipt */
