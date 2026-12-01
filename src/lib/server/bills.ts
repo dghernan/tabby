@@ -11,6 +11,7 @@ export type BillRow = {
   name: string;
   payer_person_id: string | null;
   pay_email: string;
+  group_size: number | null;
   stage: Stage;
   setup_step: SetupStep;
   tax_cents: number | null;
@@ -36,7 +37,7 @@ export async function getBillView(id: string): Promise<BillView | null> {
   const bill = await getBillRow(id);
   if (!bill) return null;
   const [people, items, claims] = (await sql.transaction([
-    sql`SELECT id, name, done, sent, paid, paid_amount_cents FROM people WHERE bill_id = ${id} ORDER BY created_at, id`,
+    sql`SELECT id, name, done, sent, paid, paid_amount_cents, headcount FROM people WHERE bill_id = ${id} ORDER BY created_at, id`,
     sql`SELECT id, name, price_cents FROM items WHERE bill_id = ${id} ORDER BY sort_order, id`,
     sql`SELECT c.item_id, c.person_id FROM claims c JOIN items i ON i.id = c.item_id WHERE i.bill_id = ${id}`,
   ])) as Row[][];
@@ -54,6 +55,7 @@ export async function getBillView(id: string): Promise<BillView | null> {
     name: bill.name,
     payEmail: bill.pay_email,
     payerPersonId: bill.payer_person_id,
+    groupSize: bill.group_size,
     stage: bill.stage,
     setupStep: bill.setup_step,
     taxCents: effectiveExtra(bill.tax_cents, itemsCents, DEFAULT_TAX_PCT),
@@ -74,6 +76,7 @@ export async function getBillView(id: string): Promise<BillView | null> {
         sent: p.sent as boolean,
         paid: p.paid as boolean,
         paidAmountCents: (p.paid_amount_cents as number | null) ?? null,
+        headcount: (p.headcount as number) ?? 1,
       }),
     ),
     items: items.map(

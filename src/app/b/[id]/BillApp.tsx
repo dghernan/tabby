@@ -49,7 +49,7 @@ export function BillApp({ id }: { id: string }) {
       <>
         {bill.setupStep === "name" && (
           <NameForm
-            initial={{ name: bill.name, payerName: payer?.name ?? "", payEmail: bill.payEmail }}
+            initial={{ name: bill.name, payerName: payer?.name ?? "", payerHeadcount: payer?.headcount, groupSize: bill.groupSize ?? undefined, payEmail: bill.payEmail }}
             submitLabel="next: upload receipt"
             onSubmit={(v) => patch({ ...v, setupStep: "receipt" })}
           />

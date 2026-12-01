@@ -1,6 +1,7 @@
 import { bump, getBillRow, getBillView, getMe } from "@/lib/server/bills";
 import { db } from "@/lib/server/db";
-import { fail, ok, readJson } from "@/lib/server/http";
+import { fail, intIn, ok, readJson } from "@/lib/server/http";
+import { LIMITS } from "@/lib/types";
 
 // The person on this device updates their own status:
 // { done: true } settle up (freezes claims), { done: false } edit my items, { sent } "i've sent the e-transfer".
@@ -23,6 +24,13 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/bills/[id]/me"
       if (!n) return fail(400, "tap what you had first.");
     }
     await sql`UPDATE people SET done = ${body.done} WHERE id = ${me.id}`;
+  }
+
+  if ("headcount" in body) {
+    const headcount = intIn(body.headcount, 1, LIMITS.maxHeadcount);
+    if (!headcount) return fail(400, "bad headcount");
+    if (bill.stage === "locked") return fail(409, "the bill is final");
+    await sql`UPDATE people SET headcount = ${headcount} WHERE id = ${me.id}`;
   }
 
   if ("sent" in body) {

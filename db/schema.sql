@@ -70,3 +70,8 @@ CREATE TABLE IF NOT EXISTS rate_limits (
   window_start timestamptz NOT NULL,
   count        integer NOT NULL
 );
+
+-- Parties: a person row can pay for several people ("grace + cedrik" = 2).
+-- The payer states the group size so everyone can see how many people are accounted for.
+ALTER TABLE bills ADD COLUMN IF NOT EXISTS group_size integer CHECK (group_size BETWEEN 1 AND 200);
+ALTER TABLE people ADD COLUMN IF NOT EXISTS headcount integer NOT NULL DEFAULT 1 CHECK (headcount BETWEEN 1 AND 50);

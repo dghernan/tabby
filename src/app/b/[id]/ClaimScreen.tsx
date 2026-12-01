@@ -1,10 +1,12 @@
 "use client";
 import { useCallback, useMemo, useRef, useState } from "react";
+import { Counter } from "@/components/Counter";
 import { CheckIcon, PlusIcon } from "@/components/icons";
 import { ReceiptOverlay } from "@/components/Receipt";
 import { billTotals, initials, lower, settledClaimers, whoLine } from "@/lib/claim";
 import { api, saveCreds } from "@/lib/client/session";
 import { formatMoney } from "@/lib/money";
+import { peopleLabel } from "@/lib/party";
 import type { BillView, ItemView, PersonView } from "@/lib/types";
 import { ConfirmSheet } from "./ConfirmSheet";
 import { InviteCard } from "./InviteCard";
@@ -106,6 +108,20 @@ export function ClaimScreen({
   const myItems = me ? bill.items.filter((i) => i.claimers.includes(me.id)) : [];
   const myTotal = me ? totals.per[me.id] : null;
   const settledCount = bill.people.filter((p) => p.done).length;
+  const hereCount = bill.people.reduce((a, p) => a + p.headcount, 0);
+  const missing = bill.groupSize ? bill.groupSize - hereCount : 0;
+  const peopleLine = bill.groupSize
+    ? hereCount > bill.groupSize
+      ? `${hereCount} people here (group of ${bill.groupSize})`
+      : `${hereCount} of ${bill.groupSize} people here`
+    : peopleLabel(hereCount) + " here";
+  const setGroupSize = (groupSize: number) =>
+    mutate(() => api<BillView>(bill.id, `/api/bills/${bill.id}`, { method: "PATCH", json: { groupSize } }));
+  const setMyHeadcount = (headcount: number) =>
+    mutate(
+      () => api<BillView>(bill.id, `/api/bills/${bill.id}/me`, { method: "PATCH", json: { headcount } }),
+      (b) => ({ ...b, people: b.people.map((p) => (p.id === me?.id ? { ...p, headcount } : p)) }),
+    ).catch((e) => flash(e instanceof Error ? e.message : "couldn't save that."));
   const pct = totals.itemsTotalCents ? Math.min(100, (totals.claimedCents / totals.itemsTotalCents) * 100) : 0;
   const unclaimedCount = totals.unclaimedItemIds.length;
 
@@ -115,7 +131,7 @@ export function ClaimScreen({
       <h1>Claim your items</h1>
       {bill.stage === "locked" && <p className="sub">the bill is final. these totals won&apos;t change.</p>}
 
-      {isHost && open && <InviteCard bill={bill} />}
+      {isHost && open && <InviteCard bill={bill} hereCount={hereCount} onGroupSize={setGroupSize} />}
       {!me && <JoinCard bill={bill} setBill={setBill} />}
 
       <div className="sum">
@@ -136,8 +152,11 @@ export function ClaimScreen({
         <div className="bar" role="progressbar" aria-label="items claimed" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
           <i style={{ width: `${pct}%` }} />
         </div>
-        <span>{settledCount} of {bill.people.length} settled up</span>
+        <span>{Math.round(pct)}% claimed</span>
       </div>
+      <p className="small" style={{ margin: "-4px 0 12px" }}>
+        {peopleLine} · {settledCount} of {bill.people.length} settled up
+      </p>
       {bill.receiptUrl && (
         <button className="btn-sm" style={{ marginBottom: 14 }} onClick={() => setShowReceipt(true)}>🧾 receipt</button>
       )}
@@ -177,6 +196,9 @@ export function ClaimScreen({
 
       <div className="card">
         <h2>the table</h2>
+        {isHost && missing > 0 && (
+          <p className="small" style={{ margin: "-4px 0 6px" }}>{peopleLabel(missing)} still to join</p>
+        )}
         {bill.people.map((p: PersonView) => {
           const hasItems = bill.items.some((i) => i.claimers.includes(p.id));
           return (
@@ -184,6 +206,7 @@ export function ClaimScreen({
               <summary className="ppl">
                 <span>
                   {lower(p.name)}
+                  {p.headcount > 1 && <span className="party-n">{p.headcount}</span>}
                   {p.id === bill.payerPersonId && <span className="small"> · paid the bill</span>}
                   {p.id === me?.id && <span className="small"> (you)</span>}
                 </span>
@@ -192,6 +215,12 @@ export function ClaimScreen({
                 <span className="chev" aria-hidden="true" />
               </summary>
               <div className="ppl-items">
+                {p.id === me?.id && open && (
+                  <div className="count-row" style={{ margin: "0 0 10px" }}>
+                    <span className="small">people you&apos;re paying for</span>
+                    <Counter label="people you're paying for" value={p.headcount} max={50} onChange={setMyHeadcount} />
+                  </div>
+                )}
                 {hasItems ? (
                   <TabLines bill={bill} people={people} meId={p.id} total={totals.per[p.id]} showTotal />
                 ) : (

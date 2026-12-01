@@ -10,6 +10,8 @@ export type PersonView = {
   sent: boolean;
   paid: boolean;
   paidAmountCents: number | null;
+  /** How many people this party is paying for ("grace + cedrik" = 2). */
+  headcount: number;
 };
 
 export type ItemView = { id: string; name: string; priceCents: number; claimers: string[] };
@@ -20,6 +22,8 @@ export type BillView = {
   name: string;
   payEmail: string;
   payerPersonId: string | null;
+  /** How many people the payer said are in the group (null for older bills). */
+  groupSize: number | null;
   stage: Stage;
   setupStep: SetupStep;
   /** Effective amounts. While setting up, a missing value is the default % of the items (see *IsDefault). */
@@ -49,12 +53,14 @@ export type ReceiptResponse = {
 
 export const LIMITS = {
   billName: 60,
-  personName: 30,
+  personName: 40,
   email: 100,
   itemName: 60,
   maxItems: 200,
   maxPriceCents: 10_000_000,
   maxUploadBytes: 8 * 1024 * 1024,
+  maxHeadcount: 50,
+  maxGroupSize: 200,
 } as const;
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

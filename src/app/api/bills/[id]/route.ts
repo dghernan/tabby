@@ -1,6 +1,6 @@
 import { getBillRow, getBillView, isHost } from "@/lib/server/bills";
 import { db } from "@/lib/server/db";
-import { fail, isCentsOrNull, ok, readJson, str } from "@/lib/server/http";
+import { fail, intIn, isCentsOrNull, ok, readJson, str } from "@/lib/server/http";
 import { DEFAULT_TAX_PCT, DEFAULT_TIP_PCT, effectiveExtra } from "@/lib/money";
 import { EMAIL_RE, LIMITS, type SetupStep } from "@/lib/types";
 
@@ -28,10 +28,19 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/bills/[id]">) 
     const payerName = str(body.payerName, LIMITS.personName);
     const payEmail = str(body.payEmail, LIMITS.email);
     if (!name || !payerName || !EMAIL_RE.test(payEmail)) return fail(400, "fill in every field with a valid email");
+    const payerHeadcount = intIn(body.payerHeadcount ?? 1, 1, LIMITS.maxHeadcount);
+    if (!payerHeadcount) return fail(400, "bad headcount");
     await sql.transaction([
       sql`UPDATE bills SET name = ${name}, pay_email = ${payEmail} WHERE id = ${id}`,
-      sql`UPDATE people SET name = ${payerName} WHERE id = ${bill.payer_person_id} AND bill_id = ${id}`,
+      sql`UPDATE people SET name = ${payerName}, headcount = ${payerHeadcount} WHERE id = ${bill.payer_person_id} AND bill_id = ${id}`,
     ]);
+  }
+
+  // Group size: set in step 1, adjustable any time from the invite card.
+  if ("groupSize" in body) {
+    const groupSize = intIn(body.groupSize, 1, LIMITS.maxGroupSize);
+    if (!groupSize) return fail(400, "add how many people are in the group");
+    await sql`UPDATE bills SET group_size = ${groupSize} WHERE id = ${id}`;
   }
 
   if ("setupStep" in body) {
