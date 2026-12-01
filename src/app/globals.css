@@ -245,3 +245,6 @@ summary.ppl::-webkit-details-marker { display: none; }
 .party-input { display: flex; gap: 6px; align-items: center; }
 .party-line + .party-line .lbl { margin-top: 10px; }
 .party-names { margin-top: 12px; }
+.claiming-for { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px;
+  background: var(--paper); border: 1.5px dashed var(--line); border-radius: 14px; padding: 6px 8px 6px 14px; margin: 0 0 10px; font-size: 14px; }
+.claiming-for .party-edit { flex-basis: 100%; padding: 4px 4px 8px 0; }

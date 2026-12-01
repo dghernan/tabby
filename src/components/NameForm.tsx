@@ -1,12 +1,12 @@
 "use client";
 import { useState } from "react";
-import { PartyNames, splitParty } from "@/components/PartyNames";
-import { peopleLabel } from "@/lib/party";
+import { splitParty } from "@/components/PartyNames";
 import { EMAIL_RE, LIMITS } from "@/lib/types";
 
 export type NameValues = { name: string; payerName: string; payerHeadcount: number; groupSize: number; payEmail: string };
 
-/** Setup step 1: bill name, who paid (one name per person they cover), group size, e-Transfer email. Create + edit. */
+/** Setup step 1: bill name, payer name, group size, e-Transfer email. Create + edit.
+ *  (People the payer is covering are added later, on the claim screen.) */
 export function NameForm({
   initial,
   submitLabel,
@@ -18,7 +18,7 @@ export function NameForm({
 }) {
   const [v, setV] = useState({
     name: initial?.name ?? "",
-    payerNames: initial?.payerName ? splitParty(initial.payerName) : [""],
+    payerName: initial?.payerName ? splitParty(initial.payerName)[0] ?? "" : "",
     groupSize: initial?.groupSize ? String(initial.groupSize) : "",
     payEmail: initial?.payEmail ?? "",
   });
@@ -26,16 +26,18 @@ export function NameForm({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
-  const payerNames = v.payerNames.map((n) => n.trim()).filter(Boolean);
+  // Anyone already added on the claim screen ("alex + jamie") stays when the payer edits step 1.
+  const others = initial?.payerName ? splitParty(initial.payerName).slice(1) : [];
+  const payerNames = [v.payerName.trim(), ...others].filter(Boolean);
   const group = Number(v.groupSize);
   const groupOk = Number.isInteger(group) && group >= 1 && group <= LIMITS.maxGroupSize;
   const errors = {
     name: v.name.trim() ? "" : "give the bill a name",
-    payerName: payerNames.length ? "" : "add your name",
+    payerName: v.payerName.trim() ? "" : "add your name",
     groupSize: !groupOk
       ? "how many people ate, including you?"
       : group < payerNames.length
-        ? `the group can't be smaller than the ${peopleLabel(payerNames.length)} you're covering`
+        ? `the group can't be smaller than the ${payerNames.length} people you're covering`
         : "",
     payEmail: EMAIL_RE.test(v.payEmail.trim()) ? "" : "add the email you take e-transfers at",
   };
@@ -70,15 +72,17 @@ export function NameForm({
         aria-invalid={!!show("name")} aria-describedby={show("name") ? "bn-err" : undefined} />
       {show("name") && <p className="field-err" id="bn-err">{show("name")}</p>}
 
-      <PartyNames idPrefix="yn" firstLabel="your name (you paid)" names={v.payerNames}
-        onChange={(payerNames) => setV({ ...v, payerNames })} />
+      <label className="lbl" htmlFor="yn">your name (you paid)</label>
+      <input id="yn" value={v.payerName} placeholder="e.g. alex" autoComplete="given-name" maxLength={LIMITS.singleName}
+        aria-invalid={!!show("payerName")} aria-describedby={show("payerName") ? "yn-err" : undefined}
+        onChange={(e) => setV({ ...v, payerName: e.target.value })} />
       {show("payerName") && <p className="field-err" id="yn-err">{show("payerName")}</p>}
 
       <label className="lbl" htmlFor="gs">how many people in the group?</label>
       <input id="gs" inputMode="numeric" pattern="[0-9]*" value={v.groupSize} onChange={set("groupSize")} placeholder="e.g. 20"
         aria-invalid={!!show("groupSize")} aria-describedby={show("groupSize") ? "gs-err gs-note" : "gs-note"} className="num-input" />
       {show("groupSize") && <p className="field-err" id="gs-err">{show("groupSize")}</p>}
-      <p className="small" id="gs-note" style={{ margin: "6px 0 0" }}>everyone who ate, including you. couples can join together.</p>
+      <p className="small" id="gs-note" style={{ margin: "6px 0 0" }}>everyone who ate, including you.</p>
 
       <label className="lbl" htmlFor="em">your e-transfer email</label>
       <input id="em" type="email" inputMode="email" autoComplete="email" value={v.payEmail} onChange={set("payEmail")}

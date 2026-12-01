@@ -159,6 +159,20 @@ export function ClaimScreen({
         <button className="btn-sm" style={{ marginBottom: 14 }} onClick={() => setShowReceipt(true)}>🧾 receipt</button>
       )}
 
+      {me && open && !me.done && (
+        <div className="claiming-for">
+          <span>
+            claiming for <b>{lower(me.name)}</b>
+          </span>
+          <PartyEditor
+            name={me.name}
+            onSave={setMyParty}
+            trigger={me.headcount > 1 ? "change" : "+ add someone you're paying for"}
+            addLine={me.headcount === 1}
+          />
+        </div>
+      )}
+
       <ul className="items" aria-label="items on the bill">
         {bill.items.map((item) => {
           const mine = !!me && item.claimers.includes(me.id);
@@ -213,9 +227,6 @@ export function ClaimScreen({
                 <span className="chev" aria-hidden="true" />
               </summary>
               <div className="ppl-items">
-                {p.id === me?.id && open && (
-                  <PartyEditor name={p.name} onSave={setMyParty} />
-                )}
                 {hasItems ? (
                   <TabLines bill={bill} people={people} meId={p.id} total={totals.per[p.id]} showTotal />
                 ) : (

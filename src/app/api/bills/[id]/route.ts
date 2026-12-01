@@ -28,11 +28,12 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/bills/[id]">) 
     const payerName = str(body.payerName, LIMITS.personName);
     const payEmail = str(body.payEmail, LIMITS.email);
     if (!name || !payerName || !EMAIL_RE.test(payEmail)) return fail(400, "fill in every field with a valid email");
-    const payerHeadcount = intIn(body.payerHeadcount ?? 1, 1, LIMITS.maxHeadcount);
-    if (!payerHeadcount) return fail(400, "bad headcount");
+    const payerHeadcount = "payerHeadcount" in body ? intIn(body.payerHeadcount, 1, LIMITS.maxHeadcount) : null;
+    if ("payerHeadcount" in body && !payerHeadcount) return fail(400, "bad headcount");
     await sql.transaction([
       sql`UPDATE bills SET name = ${name}, pay_email = ${payEmail} WHERE id = ${id}`,
-      sql`UPDATE people SET name = ${payerName}, headcount = ${payerHeadcount} WHERE id = ${bill.payer_person_id} AND bill_id = ${id}`,
+      sql`UPDATE people SET name = ${payerName}, headcount = coalesce(${payerHeadcount}::int, headcount)
+          WHERE id = ${bill.payer_person_id} AND bill_id = ${id}`,
     ]);
   }
 

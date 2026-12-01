@@ -2,8 +2,19 @@
 import { useState } from "react";
 import { PartyNames, splitParty } from "@/components/PartyNames";
 
-// In your own row of "the table": change who you're paying for (one name per person).
-export function PartyEditor({ name, onSave }: { name: string; onSave: (names: string[]) => Promise<void> }) {
+// "claiming for" bar on the claim screen: add or change who you're paying for (one name per person).
+export function PartyEditor({
+  name,
+  onSave,
+  trigger = "change who you're paying for",
+  addLine = false,
+}: {
+  name: string;
+  onSave: (names: string[]) => Promise<void>;
+  trigger?: string;
+  /** Open with a blank line for a new person, focused and ready to type. */
+  addLine?: boolean;
+}) {
   const [editing, setEditing] = useState(false);
   const [names, setNames] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -14,14 +25,16 @@ export function PartyEditor({ name, onSave }: { name: string; onSave: (names: st
     return (
       <button
         className="lnk"
-        style={{ padding: "0 0 8px", minHeight: 36 }}
+        style={{ padding: "0 4px", minHeight: 36 }}
         onClick={() => {
-          setNames(splitParty(name));
+          const current = splitParty(name);
+          setNames(addLine ? [...current, ""] : current);
           setErr("");
           setEditing(true);
+          if (addLine) setTimeout(() => document.getElementById(`pe-${current.length}`)?.focus(), 0);
         }}
       >
-        change who you&apos;re paying for
+        {trigger}
       </button>
     );
   }
