@@ -22,7 +22,7 @@ export function SettledScreen({
   onEdit: () => Promise<void>;
   onSent: (sent: boolean) => Promise<void>;
 }) {
-  const { copy, label } = useCopy();
+  const { copy, label, btnClass } = useCopy();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const payerName = (people.get(bill.payerPersonId ?? "")?.name ?? "the payer").toLowerCase();
@@ -57,8 +57,12 @@ export function SettledScreen({
           <span className="pay-email">{bill.payEmail}</span>
         </div>
         <div className="pay-buttons">
-          <button className="btn-acc" onClick={() => copy(bill.payEmail, "email")}>{label("email", "copy email")}</button>
-          <button onClick={() => copy(plainAmount(total.totalCents), "amt")}>{label("amt", `copy ${amount}`)}</button>
+          <button className={"btn-acc btn-copy" + btnClass("email")} onClick={() => copy(bill.payEmail, "email")}>
+            <span aria-live="polite">{label("email", "copy email")}</span>
+          </button>
+          <button className={"btn-copy" + btnClass("amt")} onClick={() => copy(plainAmount(total.totalCents), "amt")}>
+            <span aria-live="polite">{label("amt", `copy ${amount}`)}</span>
+          </button>
         </div>
       </div>
 

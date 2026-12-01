@@ -222,3 +222,9 @@ textarea.iname { resize: none; overflow: hidden; line-height: 1.35; padding-top:
 .tab-arrow { font-weight: 700; }
 .topbar-link { font-size: 13px; border: 1.5px solid var(--ink); padding: 4px 12px; border-radius: 99px; color: var(--ink); text-decoration: none; }
 .invite-text { white-space: pre-wrap; word-break: break-word; font-size: 14px; background: var(--paper); border: 1.5px solid var(--soft); border-radius: 12px; padding: 12px 14px; margin: 10px 0 12px; }
+
+/* copy buttons: obvious "copied" state for a few seconds */
+.btn-copy { transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
+.btn-copy.is-copied { background: var(--ok); border-color: var(--ok); color: #fff; }
+.btn-copy.is-blocked { background: var(--blush); border-color: var(--blush-ink); color: var(--blush-ink); }
+@media (prefers-reduced-motion: reduce) { .btn-copy { transition: none; } }
