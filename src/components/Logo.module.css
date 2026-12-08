@@ -1,0 +1,37 @@
+/* The Tabby logo: a pink folder tab with "tabby | $". Sized in em from the wordmark size, so one design
+   scales for the landing header (28px) and the app's top bar (22px). Colours are the brand palette. */
+.logo {
+  position: relative;
+  display: inline-block;
+  padding-top: 0.43em;
+  text-decoration: none;
+  color: #1b1a17;
+  line-height: 1;
+}
+.lg { font-size: 28px; }
+.sm { font-size: 22px; }
+.tab {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 1.64em;
+  height: 0.5em;
+  background: #f7c6d2;
+  border: 2px solid #1b1a17;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+}
+.body {
+  display: flex;
+  align-items: center;
+  gap: 0.36em;
+  background: #f7c6d2;
+  border: 2px solid #1b1a17;
+  border-radius: 0 8px 8px 8px;
+  padding: 0.21em 0.5em;
+  box-shadow: 3px 3px 0 #1b1a17;
+}
+.word { font-family: var(--font-caprasimo), serif; font-weight: 400; letter-spacing: -0.01em; }
+.rule { width: 0; height: 0.86em; border-left: 2px dashed #1b1a17; }
+.dollar { font-family: var(--font-special-elite), monospace; font-size: 0.46em; }

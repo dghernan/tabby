@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { AppHeader } from "@/components/AppHeader";
 import { billTotals, lower } from "@/lib/claim";
 import { api, listSavedBills, useSavedBillIds } from "@/lib/client/session";
 import { formatMoney } from "@/lib/money";
@@ -46,9 +47,7 @@ export default function YourTabs() {
 
   return (
     <main className="page">
-      <div className="topbar">
-        <Link href="/" className="wm">tabby</Link>
-      </div>
+      <AppHeader showTabs={false} />
       <h1>Your tabs</h1>
       <p className="sub">tabs you started or joined on this phone.</p>
 

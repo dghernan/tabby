@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { caprasimo, specialElite } from "./_landing/fonts";
 import { FinalCTA } from "./_landing/FinalCTA";
 import { Footer } from "./_landing/Footer";
 import { Header } from "./_landing/Header";
@@ -21,7 +20,7 @@ export const metadata: Metadata = {
 // Marketing homepage. The app starts at /new; guests open /b/[id].
 export default function Landing() {
   return (
-    <div className={`${s.landing} ${caprasimo.variable} ${specialElite.variable}`}>
+    <div className={s.landing}>
       <Header />
       <main>
         <Hero />

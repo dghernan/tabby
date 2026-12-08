@@ -1,6 +1,6 @@
 "use client";
-import Link from "next/link";
 import { useState } from "react";
+import { AppHeader } from "@/components/AppHeader";
 import { NameForm } from "@/components/NameForm";
 import { Stepper } from "@/components/Stepper";
 import { api, parseCreds, useCredsRaw } from "@/lib/client/session";
@@ -66,15 +66,14 @@ export function BillApp({ id }: { id: string }) {
 
   return (
     <main className="page">
-      <div className="topbar">
-        <Link href="/tabs" className="wm" aria-label="tabby, your tabs">tabby</Link>
+      <AppHeader compact>
         {me &&
           (me.done && me.id !== bill?.payerPersonId && bill?.stage !== "setup" ? (
             <span className="chip">{bill?.name.toLowerCase()}</span>
           ) : (
             <span className="chip">you&apos;re {me.name.toLowerCase()}</span>
           ))}
-      </div>
+      </AppHeader>
       {bill?.stage === "setup" && isHost && (
         <>
           <Stepper step={bill.setupStep} />

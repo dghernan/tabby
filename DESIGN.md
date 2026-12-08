@@ -11,7 +11,7 @@ Mockups: `design/mockups/ZineClaim.dc.html`, `ZineConfirm.dc.html`, `ZineSettled
 | Headlines (h1) | Barlow Condensed | 46px / 700, line-height 0.95 |
 | Sheet title (h2) | Barlow Condensed | 40–42px / 700 |
 | Big money figures | Barlow Condensed | 30px in summary cards; 44px for "you owe" |
-| Wordmark "tabby" | Barlow Condensed | 28px / 700, lowercase |
+| Logo "tabby" | Caprasimo in a pink folder tab (`src/components/Logo.tsx`) | 22px in the app top bar, 28px on the landing page |
 | Body, labels, buttons | Courier Prime | 16px body, 13–14px secondary; 700 for item names and buttons |
 
 Google Fonts: `Barlow+Condensed:wght@700` and `Courier+Prime:wght@400;700`.
@@ -54,6 +54,7 @@ Check contrast: white text on the accent passes; keep small text on pastels in i
 - **Progress:** 6px bar, soft track, ink fill, with "3 of 5 settled" beside it.
 - **Split tag:** outlined accent pill, "split w/ priya".
 - **Name chip (top right):** outlined ink pill, "you're jordan".
+- **Your tabs link (top right):** outlined ink pill, "your tabs (3)", or "tabs (3)" beside the name chip on the bill page. Opens `/tabs`; hidden until this device has a tab.
 - **Context line:** "↳ sam's 30th · alex paid" in muted 14px.
 - **Confirm sheet:** floating card (12px inset), close button top right (44px round, grey), items list, dashed line, tax + tip, butter total box, accent "settle up →" + outlined "keep editing".
 - **Settled screen:** mint circle with ✓ (68px), "You're settled up." h1, butter card (amount 44px; "↳ interac e-transfer to" + email; copy email [accent] / copy $X [outline]), then "↳ your tab" breakdown and "edit my items" link; dark "i've sent it →" pinned at bottom.

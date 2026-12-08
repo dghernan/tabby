@@ -50,7 +50,8 @@ small, .small { font-size: 13px; color: var(--mute); }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .between { justify-content: space-between; }
 .stack > * + * { margin-top: 12px; }
-.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+.topbar-right { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; margin-left: auto; }
 
 /* cards */
 .card { background: var(--paper); border: 1.5px solid var(--soft); border-radius: 18px; padding: 16px; margin: 0 0 14px; }
