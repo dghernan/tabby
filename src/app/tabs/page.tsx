@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
+import { TrashIcon } from "@/components/icons";
 import { billTotals, lower } from "@/lib/claim";
-import { api, listSavedBills, useSavedBillIds } from "@/lib/client/session";
+import { api, ApiError, forgetBill, listSavedBills, useSavedBillIds } from "@/lib/client/session";
 import { formatMoney } from "@/lib/money";
 import type { BillView } from "@/lib/types";
 
@@ -27,6 +28,11 @@ export default function YourTabs() {
     load.then(
       ({ bills }) => {
         if (!alive) return;
+        // Tabs that no longer exist (deleted elsewhere) drop off this device's list and count.
+        if (saved.length <= 50) {
+          const found = new Set(bills.map((b) => b.id));
+          for (const s of saved) if (!found.has(s.id)) forgetBill(s.id);
+        }
         const creds = new Map(saved.map((s) => [s.id, s.creds]));
         setEntries(
           bills
@@ -41,6 +47,24 @@ export default function YourTabs() {
       alive = false;
     };
   }, [ids]);
+
+  async function deleteTab(bill: BillView) {
+    const ok = window.confirm(
+      `delete "${lower(bill.name)}"?\n\nit's removed for everyone, including anyone you shared the link with. this can't be undone.`,
+    );
+    if (!ok) return;
+    try {
+      await api(bill.id, `/api/bills/${bill.id}`, { method: "DELETE" });
+    } catch (e) {
+      if (!(e instanceof ApiError && e.status === 404)) {
+        setError(e instanceof Error ? e.message : "couldn't delete that tab. try again.");
+        return;
+      }
+    }
+    setError("");
+    setEntries((list) => list?.filter((x) => x.bill.id !== bill.id) ?? null);
+    forgetBill(bill.id);
+  }
 
   const paid = entries?.filter((e) => e.isHost) ?? [];
   const joined = entries?.filter((e) => !e.isHost) ?? [];
@@ -64,7 +88,7 @@ export default function YourTabs() {
       {paid.length > 0 && (
         <section aria-labelledby="paid-h">
           <h2 id="paid-h" className="section-h">you paid</h2>
-          <ul className="tabs-list">{paid.map((e) => <TabRow key={e.bill.id} {...e} />)}</ul>
+          <ul className="tabs-list">{paid.map((e) => <TabRow key={e.bill.id} {...e} onDelete={() => deleteTab(e.bill)} />)}</ul>
         </section>
       )}
       {joined.length > 0 && (
@@ -86,7 +110,7 @@ export default function YourTabs() {
   );
 }
 
-function TabRow({ bill, isHost, meId }: Entry) {
+function TabRow({ bill, isHost, meId, onDelete }: Entry & { onDelete?: () => void }) {
   const totals = billTotals(bill);
   const people = new Map(bill.people.map((p) => [p.id, p]));
   const me = meId ? people.get(meId) : undefined;
@@ -130,7 +154,7 @@ function TabRow({ bill, isHost, meId }: Entry) {
   }
 
   return (
-    <li>
+    <li className="tab-li">
       <Link href={`/b/${bill.id}`} className={"tab-row " + tone}>
         <span className="item-txt">
           <span className="item-nm">{lower(bill.name)}</span>
@@ -141,6 +165,11 @@ function TabRow({ bill, isHost, meId }: Entry) {
         {amount && <span className="item-price">{amount}</span>}
         <span aria-hidden="true" className="tab-arrow">→</span>
       </Link>
+      {onDelete && (
+        <button className="tab-del" aria-label={`delete ${lower(bill.name)}`} onClick={onDelete}>
+          <TrashIcon />
+        </button>
+      )}
     </li>
   );
 }

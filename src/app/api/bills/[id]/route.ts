@@ -1,3 +1,4 @@
+import { del, list } from "@vercel/blob";
 import { getBillRow, getBillView, isHost } from "@/lib/server/bills";
 import { db } from "@/lib/server/db";
 import { fail, intIn, isCentsOrNull, ok, readJson, str } from "@/lib/server/http";
@@ -80,4 +81,26 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/bills/[id]">) 
 
   await sql`UPDATE bills SET version = version + 1, updated_at = now() WHERE id = ${id}`;
   return ok(await getBillView(id));
+}
+
+// Payer-only: delete the bill for everyone. People, items, claims and device tokens go with it
+// (ON DELETE CASCADE); then every receipt photo uploaded for it (each re-upload left a copy).
+export async function DELETE(req: Request, ctx: RouteContext<"/api/bills/[id]">) {
+  const { id } = await ctx.params;
+  const bill = await getBillRow(id);
+  if (!bill) return fail(404, "bill not found");
+  if (!isHost(req, bill)) return fail(403, "only the payer can delete this tabby");
+  await db()`DELETE FROM bills WHERE id = ${id}`;
+  try {
+    let cursor: string | undefined;
+    do {
+      const page = await list({ prefix: `receipts/${id}/`, cursor });
+      if (page.blobs.length) await del(page.blobs.map((b) => b.url));
+      cursor = page.hasMore ? page.cursor : undefined;
+    } while (cursor);
+  } catch (e) {
+    // The bill is already gone; a leftover photo is unreachable (it was only served through the bill).
+    console.error("receipt cleanup failed", id, e);
+  }
+  return ok({ deleted: true });
 }

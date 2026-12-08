@@ -94,6 +94,11 @@ Settling up freezes that person's claims (`done = true`). They can undo with "Ed
 - Payer sees "You're owed $X", how much has been received, and a list of everyone with status: unpaid / sent / paid, plus "Mark paid".
 - "Reopen to fix something" unlocks the bill. If someone already paid and their total changes, show the difference: "You already paid $52. Send $5 more" or "{payer} owes you $5".
 
+### 7. Your tabs (/tabs)
+
+- Every tab this device started ("you paid") or joined ("you're in"), from the tokens saved on the device. Tabs that no longer exist drop off the list.
+- The payer can delete a tab they started: trash button beside it, then a confirm ("it's removed for everyone… can't be undone"). The bill, its people, items, claims and receipt photos are deleted. Needs the host token, so only from the device that created it.
+
 ### Possible v1.1
 - "Start a new tabby" for the payer
 - Payer can remove a guest / reassign an item

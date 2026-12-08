@@ -261,6 +261,9 @@ summary.ppl::-webkit-details-marker { display: none; }
 .tab-row.tab-done { background: var(--mint); border-color: var(--mint); }
 .tab-row.tab-setup { background: var(--peach); border-color: var(--peach); }
 .tab-arrow { font-weight: 700; }
+.tab-li { display: flex; align-items: center; gap: 8px; }
+.tab-li > .tab-row { flex: 1; min-width: 0; }
+.tab-del { flex: none; width: 44px; height: 44px; padding: 0; border-color: var(--line); color: var(--mute); }
 .invite-text { white-space: pre-wrap; word-break: break-word; font-size: 14px; background: var(--paper); border: 1.5px solid var(--soft); border-radius: 12px; padding: 12px 14px; margin: 10px 0 12px; }
 
 /* copy buttons: obvious "copied" state for a few seconds */

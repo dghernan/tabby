@@ -46,6 +46,14 @@ export function saveCreds(billId: string, patch: Partial<Creds>) {
   } catch {}
 }
 
+/** Forget a bill on this device: it was deleted, or no longer exists. */
+export function forgetBill(billId: string) {
+  try {
+    localStorage.removeItem(key(billId));
+    window.dispatchEvent(new Event(EVENT));
+  } catch {}
+}
+
 function subscribe(cb: () => void) {
   window.addEventListener("storage", cb);
   window.addEventListener(EVENT, cb);
