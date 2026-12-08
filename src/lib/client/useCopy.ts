@@ -31,5 +31,7 @@ export function useCopy() {
   const label = (key: string, normal: string) =>
     copied?.key === key ? (copied.ok ? "copied ✓" : "copy blocked") : normal;
   const btnClass = (key: string) => (copied?.key === key ? (copied.ok ? " is-copied" : " is-blocked") : "");
-  return { copy, label, btnClass };
+  /** "copied" | "blocked" while the feedback shows for this key, else null. */
+  const status = (key: string) => (copied?.key === key ? (copied.ok ? "copied" : "blocked") : null);
+  return { copy, label, btnClass, status };
 }

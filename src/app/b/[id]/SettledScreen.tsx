@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { CheckIcon } from "@/components/icons";
+import { CheckIcon, CopyIcon } from "@/components/icons";
 import { Kicker } from "@/components/Kicker";
 import { useCopy } from "@/lib/client/useCopy";
 import { formatMoney, plainAmount, type PersonTotal } from "@/lib/money";
@@ -34,7 +34,7 @@ export function SettledScreen({
   onEdit: () => Promise<void>;
   onSent: (sent: boolean) => Promise<void>;
 }) {
-  const { copy, label, btnClass } = useCopy();
+  const { copy, btnClass, status } = useCopy();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const payerName = (people.get(bill.payerPersonId ?? "")?.name ?? "the payer").toLowerCase();
@@ -63,23 +63,26 @@ export function SettledScreen({
         <p className="settled-sub">now send {payerName} your share!!</p>
       </div>
 
-      <div className="pay-card">
-        <div className="row between" style={{ alignItems: "flex-end" }}>
-          <span className="small">amount</span>
-          <span className="owe">{amount}</span>
-        </div>
-        <div className="pay-to">
-          <span className="small">↳ interac e-transfer to</span>
-          <span className="pay-email">{bill.payEmail}</span>
-        </div>
-        <div className="pay-buttons">
-          <button className={"btn-acc btn-copy" + btnClass("email")} onClick={() => copy(bill.payEmail, "email")}>
-            <span aria-live="polite">{label("email", "copy email")}</span>
-          </button>
-          <button className={"btn-copy" + btnClass("amt")} onClick={() => copy(plainAmount(total.totalCents), "amt")}>
-            <span aria-live="polite">{label("amt", `copy ${amount}`)}</span>
-          </button>
-        </div>
+      <div className="pay-card pay-rows">
+        {[
+          { k: "amt", label: "↳ amount", value: amount, text: plainAmount(total.totalCents), big: true },
+          { k: "email", label: "↳ interac e-transfer to", value: bill.payEmail, text: bill.payEmail, big: false },
+        ].map((r) => {
+          const st = status(r.k);
+          return (
+            <div className="pay-row" key={r.k}>
+              <span className="pay-val">
+                <span className={"small" + (st ? " copy-" + st : "")} aria-live="polite">
+                  {st === "copied" ? "✓ copied" : st === "blocked" ? "couldn't copy. select it instead" : r.label}
+                </span>
+                <span className={r.big ? "pay-amt" : "pay-email"}>{r.value}</span>
+              </span>
+              <button className={"copy-btn btn-copy" + btnClass(r.k)} aria-label={`copy ${r.value}`} onClick={() => copy(r.text, r.k)}>
+                {st === "copied" ? <CheckIcon size={18} /> : <CopyIcon />}
+              </button>
+            </div>
+          );
+        })}
       </div>
 
       <div style={{ padding: "0 4px" }}>

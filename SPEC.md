@@ -81,7 +81,7 @@ Settling up freezes that person's claims (`done = true`). They can undo with "Ed
 
 - Right after settling, a short animation plays once: a ring draws and fills, the check draws in, "You're settled up.", then it fades to the settled screen (a quick fade when reduced motion is on).
 - One-line header: small ✓ + "You're settled up.", then "now send {payer} your share!!"
-- Card: amount, "Interac e-Transfer to {email}", buttons "Copy email" and "Copy $X"
+- Card: two rows, "↳ amount" ($X) and "↳ interac e-transfer to" ({email}), each with a copy button on the right; the label reads "✓ copied" for a few seconds after copying
 - "Your tab" breakdown: each item (with split tag), tax + tip, total
 - "Edit my items" link
 - Optional: "I've sent the e-Transfer" (marks `sent = true` so the payer sees it)

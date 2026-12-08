@@ -240,10 +240,16 @@ summary.ppl::-webkit-details-marker { display: none; }
   .celebrate { animation: cel-out 0.3s linear 1.2s forwards; }
 }
 .pay-card { background: var(--butter); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 14px; margin: 0 0 18px; }
-.pay-to { display: flex; flex-direction: column; gap: 4px; border-top: 1.5px dashed #d9cfa6; padding-top: 12px; }
 .pay-email { font-size: 18px; font-weight: 700; word-break: break-all; }
-.pay-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.pay-buttons button { padding: 8px; font-size: 15px; }
+/* settled screen: amount and e-Transfer email as two rows, each with a copy button */
+.pay-card.pay-rows { gap: 0; padding: 6px 18px; }
+.pay-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.pay-row + .pay-row { border-top: 1.5px dashed #d9cfa6; }
+.pay-val { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pay-amt { font-family: var(--font-cond); font-weight: 700; font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+.copy-btn { flex: none; width: 44px; height: 44px; padding: 0; background: transparent; }
+.small.copy-copied { color: var(--ok); font-weight: 700; }
+.small.copy-blocked { color: var(--blush-ink); }
 .act-stack { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .settled-bar { width: 100%; margin: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .settled-bar > span { font-size: 15px; white-space: nowrap; }
