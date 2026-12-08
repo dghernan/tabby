@@ -261,9 +261,31 @@ summary.ppl::-webkit-details-marker { display: none; }
 .tab-row.tab-done { background: var(--mint); border-color: var(--mint); }
 .tab-row.tab-setup { background: var(--peach); border-color: var(--peach); }
 .tab-arrow { font-weight: 700; }
-.tab-li { display: flex; align-items: center; gap: 8px; }
-.tab-li > .tab-row { flex: 1; min-width: 0; }
-.tab-del { flex: none; width: 44px; height: 44px; padding: 0; border-color: var(--line); color: var(--mute); }
+/* tabs you paid for: swipe left to delete (phones), trash icon on hover/focus (desktop, keyboard) */
+.tab-li.swipe { position: relative; border-radius: 16px; overflow: hidden; }
+.tab-li.swipe:not(.is-open) .swipe-del { visibility: hidden; }
+.tab-li.swipe.is-open { background: var(--acc); }
+.tab-li.swipe.is-open .swipe-row { border-radius: 16px 0 0 16px; }
+.swipe-del { position: absolute; top: 0; right: 0; bottom: 0; width: 96px; min-height: 0; border: 0; border-radius: 0;
+  background: var(--acc); color: #fff; flex-direction: column; gap: 2px; font-size: 14px; }
+.swipe-row { position: relative; z-index: 1; gap: 8px; padding: 6px 8px 6px 16px; touch-action: pan-y; }
+.swipe-row.tab-owe, .swipe-row.tab-done, .swipe-row.tab-setup { border-width: 1.5px; }
+.tab-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 50px; padding-right: 6px;
+  color: inherit; text-decoration: none; }
+.tab-trash { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%);
+  border: 0; white-space: nowrap; }
+.tab-li.swipe:has(:focus-visible) .tab-trash { position: static; width: 40px; height: 40px; min-height: 0; margin: 0; clip-path: none;
+  flex: none; border: 1.5px solid var(--acc); color: var(--acc); background: var(--paper); }
+.tab-li.swipe:has(:focus-visible) .tab-arrow { display: none; }
+.swipe-hint { display: none; font-size: 13px; color: var(--mute); margin: 8px 2px 0; }
+@media (hover: hover) and (pointer: fine) {
+  .tab-li.swipe:hover .tab-trash { position: static; width: 40px; height: 40px; min-height: 0; margin: 0; clip-path: none;
+    flex: none; border: 1.5px solid var(--acc); color: var(--acc); background: var(--paper); }
+  .tab-li.swipe:hover .tab-arrow { display: none; }
+  .tab-li.swipe:hover .swipe-row { border-color: var(--ink); }
+}
+@media (hover: none) { .swipe-hint { display: block; } }
+@media (prefers-reduced-motion: no-preference) { .swipe-row:not(.is-dragging) { transition: transform 0.2s ease-out; } }
 .invite-text { white-space: pre-wrap; word-break: break-word; font-size: 14px; background: var(--paper); border: 1.5px solid var(--soft); border-radius: 12px; padding: 12px 14px; margin: 10px 0 12px; }
 
 /* copy buttons: obvious "copied" state for a few seconds */

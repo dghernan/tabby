@@ -97,7 +97,7 @@ Settling up freezes that person's claims (`done = true`). They can undo with "Ed
 ### 7. Your tabs (/tabs)
 
 - Every tab this device started ("you paid") or joined ("you're in"), from the tokens saved on the device. Tabs that no longer exist drop off the list.
-- The payer can delete a tab they started: trash button beside it, then a confirm ("it's removed for everyone… can't be undone"). The bill, its people, items, claims and receipt photos are deleted. Needs the host token, so only from the device that created it.
+- The payer can delete a tab they started, then confirms ("it's removed for everyone… can't be undone"). Phones: swipe the card left to reveal a red "delete". Mouse: pointing at the card swaps its → for a trash icon inside it. Keyboard and screen readers: a trash button inside the card, shown on focus. Cards stay full width. The bill, its people, items, claims and receipt photos are deleted. Needs the host token, so only from the device that created it.
 
 ### Possible v1.1
 - "Start a new tabby" for the payer

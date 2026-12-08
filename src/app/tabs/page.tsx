@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
-import { TrashIcon } from "@/components/icons";
 import { billTotals, lower } from "@/lib/claim";
 import { api, ApiError, forgetBill, listSavedBills, useSavedBillIds } from "@/lib/client/session";
 import { formatMoney } from "@/lib/money";
 import type { BillView } from "@/lib/types";
+import { SwipeToDelete } from "./SwipeToDelete";
 
 type Entry = { bill: BillView; isHost: boolean; meId: string | null };
 
@@ -17,6 +17,7 @@ export default function YourTabs() {
   const ids = useSavedBillIds();
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [error, setError] = useState("");
+  const [openId, setOpenId] = useState<string | null>(null); // the card swiped open
 
   useEffect(() => {
     if (ids === null) return;
@@ -52,7 +53,7 @@ export default function YourTabs() {
     const ok = window.confirm(
       `delete "${lower(bill.name)}"?\n\nit's removed for everyone, including anyone you shared the link with. this can't be undone.`,
     );
-    if (!ok) return;
+    if (!ok) return setOpenId(null);
     try {
       await api(bill.id, `/api/bills/${bill.id}`, { method: "DELETE" });
     } catch (e) {
@@ -88,7 +89,18 @@ export default function YourTabs() {
       {paid.length > 0 && (
         <section aria-labelledby="paid-h">
           <h2 id="paid-h" className="section-h">you paid</h2>
-          <ul className="tabs-list">{paid.map((e) => <TabRow key={e.bill.id} {...e} onDelete={() => deleteTab(e.bill)} />)}</ul>
+          <ul className="tabs-list">{paid.map((e) => (
+            <TabRow
+              key={e.bill.id}
+              {...e}
+              swipe={{
+                open: openId === e.bill.id,
+                onOpenChange: (o) => setOpenId(o ? e.bill.id : null),
+                onDelete: () => deleteTab(e.bill),
+              }}
+            />
+          ))}</ul>
+          <p className="swipe-hint">← swipe a tab you paid for to delete it</p>
         </section>
       )}
       {joined.length > 0 && (
@@ -110,7 +122,9 @@ export default function YourTabs() {
   );
 }
 
-function TabRow({ bill, isHost, meId, onDelete }: Entry & { onDelete?: () => void }) {
+type Swipe = { open: boolean; onOpenChange: (open: boolean) => void; onDelete: () => void };
+
+function TabRow({ bill, isHost, meId, swipe }: Entry & { swipe?: Swipe }) {
   const totals = billTotals(bill);
   const people = new Map(bill.people.map((p) => [p.id, p]));
   const me = meId ? people.get(meId) : undefined;
@@ -153,23 +167,28 @@ function TabRow({ bill, isHost, meId, onDelete }: Entry & { onDelete?: () => voi
     amount = t ? formatMoney(t.totalCents) : null;
   }
 
-  return (
-    <li className="tab-li">
-      <Link href={`/b/${bill.id}`} className={"tab-row " + tone}>
-        <span className="item-txt">
-          <span className="item-nm">{lower(bill.name)}</span>
-          <span className="item-who">
-            {day(bill.createdAt)} · {status}
-          </span>
+  const inner = (
+    <>
+      <span className="item-txt">
+        <span className="item-nm">{lower(bill.name)}</span>
+        <span className="item-who">
+          {day(bill.createdAt)} · {status}
         </span>
-        {amount && <span className="item-price">{amount}</span>}
-        <span aria-hidden="true" className="tab-arrow">→</span>
-      </Link>
-      {onDelete && (
-        <button className="tab-del" aria-label={`delete ${lower(bill.name)}`} onClick={onDelete}>
-          <TrashIcon />
-        </button>
-      )}
+      </span>
+      {amount && <span className="item-price">{amount}</span>}
+      <span aria-hidden="true" className="tab-arrow">→</span>
+    </>
+  );
+  if (swipe) {
+    return (
+      <SwipeToDelete label={lower(bill.name)} className={tone} {...swipe}>
+        <Link href={`/b/${bill.id}`} className="tab-link">{inner}</Link>
+      </SwipeToDelete>
+    );
+  }
+  return (
+    <li>
+      <Link href={`/b/${bill.id}`} className={"tab-row " + tone}>{inner}</Link>
     </li>
   );
 }
