@@ -34,7 +34,7 @@ export function SettledScreen({
   onEdit: () => Promise<void>;
   onSent: (sent: boolean) => Promise<void>;
 }) {
-  const { copy, btnClass, status } = useCopy();
+  const { copy, status } = useCopy();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const payerName = (people.get(bill.payerPersonId ?? "")?.name ?? "the payer").toLowerCase();
@@ -69,18 +69,27 @@ export function SettledScreen({
           { k: "email", label: "↳ interac e-transfer to", value: bill.payEmail, text: bill.payEmail, big: false },
         ].map((r) => {
           const st = status(r.k);
+          // the whole row is the copy button
           return (
-            <div className="pay-row" key={r.k}>
+            <button className={"pay-tap" + (st ? " is-" + st : "")} key={r.k} onClick={() => copy(r.text, r.k)}>
               <span className="pay-val">
-                <span className={"small" + (st ? " copy-" + st : "")} aria-live="polite">
-                  {st === "copied" ? "✓ copied" : st === "blocked" ? "couldn't copy. select it instead" : r.label}
-                </span>
+                <span className="small">{st === "blocked" ? "couldn't copy. select it instead" : r.label}</span>
                 <span className={r.big ? "pay-amt" : "pay-email"}>{r.value}</span>
               </span>
-              <button className={"copy-btn btn-copy" + btnClass(r.k)} aria-label={`copy ${r.value}`} onClick={() => copy(r.text, r.k)}>
-                {st === "copied" ? <CheckIcon size={18} /> : <CopyIcon />}
-              </button>
-            </div>
+              <span className="pay-ic" aria-live="polite">
+                {st === "copied" ? (
+                  <>
+                    <CheckIcon size={18} />
+                    <span>copied</span>
+                  </>
+                ) : (
+                  <>
+                    <CopyIcon />
+                    <span className="sr-only">copy</span>
+                  </>
+                )}
+              </span>
+            </button>
           );
         })}
       </div>

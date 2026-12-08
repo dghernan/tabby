@@ -241,15 +241,19 @@ summary.ppl::-webkit-details-marker { display: none; }
 }
 .pay-card { background: var(--butter); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 14px; margin: 0 0 18px; }
 .pay-email { font-size: 18px; font-weight: 700; word-break: break-all; }
-/* settled screen: amount and e-Transfer email as two rows, each with a copy button */
-.pay-card.pay-rows { gap: 0; padding: 6px 18px; }
-.pay-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
-.pay-row + .pay-row { border-top: 1.5px dashed #d9cfa6; }
+/* settled screen: amount and e-Transfer email, each row one big copy button */
+.pay-card.pay-rows { gap: 6px; padding: 8px; }
+.pay-tap { width: 100%; min-height: 0; justify-content: flex-start; gap: 12px; padding: 12px; border-radius: 14px;
+  border: 1.5px solid #e6dbb2; background: #fbf5dc; color: var(--ink); font-weight: 400; text-align: left; }
+.pay-tap.is-copied { background: var(--mint); border-color: var(--ok); }
+.pay-tap.is-copied .small, .pay-tap.is-copied .pay-ic { color: var(--ok); }
+.pay-tap.is-blocked { background: var(--blush); border-color: var(--blush-ink); }
+.pay-tap.is-blocked .small { color: var(--blush-ink); }
 .pay-val { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .pay-amt { font-family: var(--font-cond); font-weight: 700; font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
-.copy-btn { flex: none; width: 44px; height: 44px; padding: 0; background: transparent; }
-.small.copy-copied { color: var(--ok); font-weight: 700; }
-.small.copy-blocked { color: var(--blush-ink); }
+.pay-ic { flex: none; display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) { .pay-tap { transition: background-color 0.2s, border-color 0.2s; } }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .act-stack { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .settled-bar { width: 100%; margin: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .settled-bar > span { font-size: 15px; white-space: nowrap; }

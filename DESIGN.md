@@ -57,7 +57,7 @@ Check contrast: white text on the accent passes; keep small text on pastels in i
 - **Bill name tag:** under the top bar on the claim, settled and "still setting up" screens: the bill name in Special Elite, uppercase, 13px, pink `#F7C6D2` background, tilted −1.5°. Not shown where the heading is already the bill name (whole-tab view, payer setup).
 - **Context line:** "↳ sam's 30th · alex paid" in muted 14px.
 - **Confirm sheet:** floating card (12px inset), close button top right (44px round, grey), items list, dashed line, tax + tip, butter total box, accent "settle up →" + outlined "keep editing".
-- **Settled screen:** bill-name tag, then one line: small mint ✓ circle (36px) + "You're settled up." (36px), "now send {payer} your share!!" under it. Butter card with two rows, "↳ amount" ($X, 34px condensed) and "↳ interac e-transfer to" (email), each with a 44px round outlined copy button on the right that turns green with a ✓ while its label reads "✓ copied". Then "↳ your tab" breakdown, "see the whole tab" button, dark "i've sent it →" pinned at bottom with "edit my items" under it.
+- **Settled screen:** bill-name tag, then one line: small mint ✓ circle (36px) + "You're settled up." (36px), "now send {payer} your share!!" under it. Butter card holding two tappable rows, "↳ amount" ($X, 34px condensed) and "↳ interac e-transfer to" (email): each row is the copy button (pale butter `#fbf5dc`, 14px radius, copy icon on the right) and turns mint with "✓ copied" after a tap. Then "↳ your tab" breakdown, "see the whole tab" button, dark "i've sent it →" pinned at bottom with "edit my items" under it.
 
 ## Layout
 
