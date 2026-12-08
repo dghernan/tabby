@@ -93,10 +93,6 @@ button:disabled, .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed
 .file { position: relative; overflow: hidden; }
 .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
-/* setup stepper */
-.stepper { display: flex; gap: 6px; margin-bottom: 14px; }
-.stepper > i { flex: 1; height: 6px; border-radius: 99px; background: var(--line); }
-.stepper > i.on { background: var(--acc); }
 
 /* totals */
 .tot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1.5px dashed var(--line); font-variant-numeric: tabular-nums; }

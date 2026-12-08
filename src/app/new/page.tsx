@@ -2,7 +2,6 @@
 import { useRouter } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
 import { NameForm } from "@/components/NameForm";
-import { Stepper } from "@/components/Stepper";
 import { api, saveCreds } from "@/lib/client/session";
 import type { CreateBillResponse } from "@/lib/types";
 
@@ -12,7 +11,6 @@ export default function NewTabby() {
   return (
     <main className="page">
       <AppHeader />
-      <Stepper step="name" />
       <h1>New tabby</h1>
       <NameForm
         submitLabel="next: upload receipt"

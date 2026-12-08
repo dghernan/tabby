@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { NameForm } from "@/components/NameForm";
-import { Stepper } from "@/components/Stepper";
 import { api, parseCreds, useCredsRaw } from "@/lib/client/session";
 import type { BillView } from "@/lib/types";
 import { ClaimScreen } from "./ClaimScreen";
@@ -75,10 +74,7 @@ export function BillApp({ id }: { id: string }) {
           ))}
       </AppHeader>
       {bill?.stage === "setup" && isHost && (
-        <>
-          <Stepper step={bill.setupStep} />
-          <h1>{bill.name || "New tabby"}</h1>
-        </>
+        <h1>{bill.name || "New tabby"}</h1>
       )}
       {body}
     </main>

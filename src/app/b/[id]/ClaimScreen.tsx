@@ -225,6 +225,9 @@ export function ClaimScreen({
                   <span className="badge badge-mine"><CheckIcon /></span>
                 ) : n ? (
                   <span className="badge badge-av">{initials(people.get(firstOther!)?.name ?? "?")}</span>
+                ) : me?.done || !open ? (
+                  // read-only (settled up, or the bill is final): nothing to tap, so no "+"; keep the space
+                  <span className="badge" aria-hidden="true" />
                 ) : (
                   <span className="badge badge-open"><PlusIcon /></span>
                 )}
@@ -247,10 +250,11 @@ export function ClaimScreen({
                 <span>
                   {lower(p.name)}
                   {p.headcount > 1 && <span className="party-n">{p.headcount}</span>}
-                  {p.id === bill.payerPersonId && <span className="small"> · paid the bill</span>}
                   {p.id === me?.id && <span className="small"> (you)</span>}
                 </span>
-                <span className="small">{p.done ? (p.sent ? "✓ sent" : "✓ settled up") : "claiming…"}</span>
+                <span className="small">
+                  {p.id === bill.payerPersonId ? "paid the bill" : p.done ? (p.sent ? "✓ sent" : "✓ settled up") : "claiming…"}
+                </span>
                 <span className="price">{formatMoney(totals.per[p.id]?.totalCents ?? 0)}</span>
                 <span className="chev" aria-hidden="true" />
               </summary>
