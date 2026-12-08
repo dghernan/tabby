@@ -1,32 +1,35 @@
-"use client";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { NameForm } from "@/components/NameForm";
-import { Stepper } from "@/components/Stepper";
-import { api, saveCreds, useSavedBillIds } from "@/lib/client/session";
-import type { CreateBillResponse } from "@/lib/types";
+import type { Metadata } from "next";
+import { caprasimo, specialElite } from "./_landing/fonts";
+import { FinalCTA } from "./_landing/FinalCTA";
+import { Footer } from "./_landing/Footer";
+import { Header } from "./_landing/Header";
+import { Hero } from "./_landing/Hero";
+import { HowItWorks } from "./_landing/HowItWorks";
+import s from "./_landing/landing.module.css";
+import { WhyTabby } from "./_landing/WhyTabby";
 
-// Setup step 1 for a brand-new tabby.
-export default function NewTabby() {
-  const router = useRouter();
-  const saved = useSavedBillIds();
-  const count = saved ? saved.split(",").length : 0;
+const title = "Tabby — split the bill by what you ordered";
+const description =
+  "Snap the receipt, share one link, and everyone claims what they ordered. Tax and tip split in proportion, paid back by Interac e-Transfer. No sign-ups for guests.";
+
+export const metadata: Metadata = {
+  title,
+  description,
+  openGraph: { title, description, type: "website", siteName: "Tabby" },
+};
+
+// Marketing homepage. The app starts at /new; guests open /b/[id].
+export default function Landing() {
   return (
-    <main className="page">
-      <div className="topbar">
-        <span className="wm">tabby</span>
-        {count > 0 && <Link href="/tabs" className="topbar-link">your tabs ({count})</Link>}
-      </div>
-      <Stepper step="name" />
-      <h1>New tabby</h1>
-      <NameForm
-        submitLabel="next: upload receipt"
-        onSubmit={async (v) => {
-          const res = await api<CreateBillResponse>(null, "/api/bills", { json: v });
-          saveCreds(res.id, { hostToken: res.hostToken, guestToken: res.guestToken, personId: res.personId });
-          router.push(`/b/${res.id}`);
-        }}
-      />
-    </main>
+    <div className={`${s.landing} ${caprasimo.variable} ${specialElite.variable}`}>
+      <Header />
+      <main>
+        <Hero />
+        <HowItWorks />
+        <WhyTabby />
+        <FinalCTA />
+      </main>
+      <Footer />
+    </div>
   );
 }

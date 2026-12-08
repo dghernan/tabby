@@ -18,7 +18,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${barlow.variable} ${courier.variable}`}>
+    // data-scroll-behavior: the landing page scrolls smoothly to its sections; route changes stay instant
+    <html lang="en" className={`${barlow.variable} ${courier.variable}`} data-scroll-behavior="smooth">
       <body>{children}</body>
     </html>
   );

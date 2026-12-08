@@ -77,7 +77,7 @@ export default function YourTabs() {
 
       <div className="act">
         <div>
-          <Link href="/" className="btn btn-dark btn-big">
+          <Link href="/new" className="btn btn-dark btn-big">
             <span>+ new tabby</span>
             <span aria-hidden="true">→</span>
           </Link>
