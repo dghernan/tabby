@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
+import { Kicker } from "@/components/Kicker";
 import { NameForm } from "@/components/NameForm";
 import { api, parseCreds, useCredsRaw } from "@/lib/client/session";
 import type { BillView } from "@/lib/types";
@@ -37,10 +38,13 @@ export function BillApp({ id }: { id: string }) {
       );
   } else if (bill.stage === "setup" && !isHost) {
     body = (
+      <>
+      <Kicker>{bill.name}</Kicker>
       <div className="card butter">
         <h2>{payer?.name ?? "the payer"} is still setting up the bill</h2>
         <p className="sub" style={{ margin: 0 }}>check back in a minute. this page updates on its own.</p>
       </div>
+      </>
     );
   } else if (bill.stage === "setup") {
     const patch = async (json: object) => setBill(await api<BillView>(id, `/api/bills/${id}`, { method: "PATCH", json }));
@@ -65,14 +69,7 @@ export function BillApp({ id }: { id: string }) {
 
   return (
     <main className="page">
-      <AppHeader compact>
-        {me &&
-          (me.done && me.id !== bill?.payerPersonId && bill?.stage !== "setup" ? (
-            <span className="chip">{bill?.name.toLowerCase()}</span>
-          ) : (
-            <span className="chip">you&apos;re {me.name.toLowerCase()}</span>
-          ))}
-      </AppHeader>
+      <AppHeader />
       {bill?.stage === "setup" && isHost && (
         <h1>{bill.name || "New tabby"}</h1>
       )}

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { CheckIcon } from "@/components/icons";
+import { Kicker } from "@/components/Kicker";
 import { useCopy } from "@/lib/client/useCopy";
 import { formatMoney, plainAmount, type PersonTotal } from "@/lib/money";
 import type { BillView, PersonView } from "@/lib/types";
@@ -53,6 +54,7 @@ export function SettledScreen({
   return (
     <>
       {celebrate && <SettleCelebration onDone={onCelebrated} />}
+      <Kicker>{bill.name}</Kicker>
       <div className="settled-head">
         <div className="settled-line">
           <span className={"done-circle" + (celebrate ? " done-land" : "")}><CheckIcon size={18} /></span>

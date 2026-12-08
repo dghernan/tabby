@@ -15,3 +15,11 @@ export const CloseIcon = () => (
     <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
   </svg>
 );
+
+/** Two stacked folder tabs (echoes the logo): "your tabs". */
+export const TabsIcon = () => (
+  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M7 6V5a1 1 0 0 1 1-1h3.5L13 5.5h7a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1h-1" />
+    <path d="M3 10a1 1 0 0 1 1-1h4.5L10 10.5h7a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
+  </svg>
+);

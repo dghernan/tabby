@@ -53,8 +53,8 @@ Check contrast: white text on the accent passes; keep small text on pastels in i
 - **Summary cards:** two-up grid; butter "bill total", blush "unclaimed".
 - **Progress:** 6px bar, soft track, ink fill, with "3 of 5 settled" beside it.
 - **Split tag:** outlined accent pill, "split w/ priya".
-- **Name chip (top right):** outlined ink pill, "you're jordan".
-- **Your tabs link (top right):** outlined ink pill, "your tabs (3)", or "tabs (3)" beside the name chip on the bill page. Opens `/tabs`; hidden until this device has a tab.
+- **Your tabs (top right):** 44px round outlined button with a stacked-folders icon and a pink count badge (aria-label "your tabs (3)"). Opens `/tabs`; hidden until this device has a tab.
+- **Bill name tag:** under the top bar on the claim, settled and "still setting up" screens: the bill name in Special Elite, uppercase, 13px, pink `#F7C6D2` background, tilted −1.5°. Not shown where the heading is already the bill name (whole-tab view, payer setup).
 - **Context line:** "↳ sam's 30th · alex paid" in muted 14px.
 - **Confirm sheet:** floating card (12px inset), close button top right (44px round, grey), items list, dashed line, tax + tip, butter total box, accent "settle up →" + outlined "keep editing".
 - **Settled screen:** mint circle with ✓ (68px), "You're settled up." h1, butter card (amount 44px; "↳ interac e-transfer to" + email; copy email [accent] / copy $X [outline]), then "↳ your tab" breakdown and "edit my items" link; dark "i've sent it →" pinned at bottom.

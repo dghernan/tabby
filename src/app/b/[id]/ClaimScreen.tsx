@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { CheckIcon, PlusIcon } from "@/components/icons";
+import { Kicker } from "@/components/Kicker";
 import { ReceiptOverlay } from "@/components/Receipt";
 import { billTotals, initials, lower, settledClaimers, whoLine } from "@/lib/claim";
 import { api, saveCreds } from "@/lib/client/session";
@@ -159,8 +160,9 @@ export function ClaimScreen({
         </>
       ) : (
         <>
-          <p className="ctx" style={{ marginTop: 6 }}>↳ {lower(bill.name)} · {lower(payer?.name ?? "someone")} paid</p>
+          <Kicker>{bill.name}</Kicker>
           <h1>Claim your items</h1>
+          <p className="ctx">{lower(payer?.name ?? "someone")} paid</p>
         </>
       )}
       {bill.stage === "locked" && <p className="sub">the bill is final. these totals won&apos;t change.</p>}
