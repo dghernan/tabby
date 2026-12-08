@@ -52,6 +52,14 @@ export function ClaimScreen({
   const [partySheet, setPartySheet] = useState(false);
   const closePartySheet = useCallback(() => setPartySheet(false), [setPartySheet]);
   const closeReceipt = useCallback(() => setShowReceipt(false), [setShowReceipt]);
+  // Settled guests: the read-only whole tab instead of their share, and the one-time settle-up animation.
+  const [viewAll, setViewAll] = useState(false);
+  const [celebrate, setCelebrate] = useState(false);
+  const endCelebration = useCallback(() => setCelebrate(false), []);
+  const showView = (all: boolean) => {
+    setViewAll(all);
+    window.scrollTo({ top: 0 });
+  };
 
   const patchMe = (json: object) =>
     mutate(() => api<BillView>(bill.id, `/api/bills/${bill.id}/me`, { method: "PATCH", json }));
@@ -87,6 +95,8 @@ export function ClaimScreen({
     try {
       await patchMe({ done: true });
       setSheet(false);
+      setViewAll(false);
+      setCelebrate(true);
       window.scrollTo({ top: 0 });
     } catch (e) {
       setSheetErr(e instanceof Error ? e.message : "couldn't settle up. try again.");
@@ -94,15 +104,31 @@ export function ClaimScreen({
     setSettling(false);
   }
 
-  // Guests who've settled up get the "send your share" screen.
-  if (me && me.done && !isPayer) {
+  const unclaimedCount = totals.unclaimedItemIds.length;
+  const settledCount = bill.people.filter((p) => p.done).length;
+  // A settled guest sees their share, or the whole tab read-only ("see the whole tab").
+  const viewing = !!me && me.done && !isPayer;
+  const editMine = async () => {
+    await patchMe({ done: false });
+    setViewAll(false);
+  };
+
+  if (viewing && !viewAll) {
     return (
       <SettledScreen
         bill={bill}
         people={people}
         me={me}
         total={totals.per[me.id]}
-        onEdit={async () => void (await patchMe({ done: false }))}
+        wholeTabLine={
+          unclaimedCount
+            ? `${unclaimedCount} item${unclaimedCount === 1 ? "" : "s"} · ${formatMoney(totals.unclaimedTotalCents)} outstanding`
+            : `all claimed · ${settledCount} of ${bill.people.length} settled up`
+        }
+        celebrate={celebrate}
+        onCelebrated={endCelebration}
+        onViewAll={() => showView(true)}
+        onEdit={editMine}
         onSent={async (sent) => void (await patchMe({ sent }))}
       />
     );
@@ -110,7 +136,6 @@ export function ClaimScreen({
 
   const myItems = me ? bill.items.filter((i) => i.claimers.includes(me.id)) : [];
   const myTotal = me ? totals.per[me.id] : null;
-  const settledCount = bill.people.filter((p) => p.done).length;
   const hereCount = bill.people.reduce((a, p) => a + p.headcount, 0);
   const missing = bill.groupSize ? bill.groupSize - hereCount : 0;
   const peopleLine = bill.groupSize
@@ -124,12 +149,20 @@ export function ClaimScreen({
     await mutate(() => api<BillView>(bill.id, `/api/bills/${bill.id}/me`, { method: "PATCH", json: { names } }));
   };
   const pct = totals.itemsTotalCents ? Math.min(100, (totals.claimedCents / totals.itemsTotalCents) * 100) : 0;
-  const unclaimedCount = totals.unclaimedItemIds.length;
 
   return (
     <>
-      <p className="ctx" style={{ marginTop: 6 }}>↳ {lower(bill.name)} · {lower(payer?.name ?? "someone")} paid</p>
-      <h1>Claim your items</h1>
+      {viewing ? (
+        <>
+          <h1 style={{ marginTop: 6 }}>{bill.name.charAt(0).toUpperCase() + bill.name.slice(1)}</h1>
+          <p className="ctx">{lower(payer?.name ?? "someone")} paid</p>
+        </>
+      ) : (
+        <>
+          <p className="ctx" style={{ marginTop: 6 }}>↳ {lower(bill.name)} · {lower(payer?.name ?? "someone")} paid</p>
+          <h1>Claim your items</h1>
+        </>
+      )}
       {bill.stage === "locked" && <p className="sub">the bill is final. these totals won&apos;t change.</p>}
 
       {isHost && open && <InviteCard bill={bill} />}
@@ -256,7 +289,21 @@ export function ClaimScreen({
 
       {toast && <div className="toast" role="alert">{toast}</div>}
 
-      {me && myTotal && open && (
+      {viewing && myTotal && (
+        <div className="act">
+          <div className="act-stack">
+            <div className="card settled-bar">
+              <span>✓ settled up · <b>{formatMoney(myTotal.totalCents)}</b></span>
+              <button className="btn-sm" onClick={() => showView(false)}>← my share</button>
+            </div>
+            {open && (
+              <button className="lnk" onClick={() => editMine().catch((e) => flash(e.message))}>edit my items</button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {me && myTotal && open && !viewing && (
         <div className="act">
           <div>
             {!me.done && (

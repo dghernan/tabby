@@ -4,6 +4,7 @@ import { CheckIcon } from "@/components/icons";
 import { useCopy } from "@/lib/client/useCopy";
 import { formatMoney, plainAmount, type PersonTotal } from "@/lib/money";
 import type { BillView, PersonView } from "@/lib/types";
+import { SettleCelebration } from "./SettleCelebration";
 import { TabLines } from "./TabLines";
 
 // Guest view after settling up: what to send, where, and their breakdown.
@@ -12,6 +13,10 @@ export function SettledScreen({
   people,
   me,
   total,
+  wholeTabLine,
+  celebrate,
+  onCelebrated,
+  onViewAll,
   onEdit,
   onSent,
 }: {
@@ -19,6 +24,12 @@ export function SettledScreen({
   people: Map<string, PersonView>;
   me: PersonView;
   total: PersonTotal;
+  /** Under "see the whole tab": what's still open, e.g. "1 item · $11.79 outstanding". */
+  wholeTabLine: string;
+  /** Play the settle-up animation (only right after settling). */
+  celebrate: boolean;
+  onCelebrated: () => void;
+  onViewAll: () => void;
   onEdit: () => Promise<void>;
   onSent: (sent: boolean) => Promise<void>;
 }) {
@@ -41,10 +52,13 @@ export function SettledScreen({
 
   return (
     <>
+      {celebrate && <SettleCelebration onDone={onCelebrated} />}
       <div className="settled-head">
-        <span className="done-circle"><CheckIcon size={34} /></span>
-        <h1 className="settled-title">You&apos;re settled up.</h1>
-        <p style={{ margin: 0 }}>now send {payerName} your share!!</p>
+        <div className="settled-line">
+          <span className={"done-circle" + (celebrate ? " done-land" : "")}><CheckIcon size={18} /></span>
+          <h1 className="settled-title">You&apos;re settled up.</h1>
+        </div>
+        <p className="settled-sub">now send {payerName} your share!!</p>
       </div>
 
       <div className="pay-card">
@@ -70,6 +84,14 @@ export function SettledScreen({
         <p className="small" style={{ margin: "0 0 4px" }}>↳ your tab</p>
         <TabLines bill={bill} people={people} meId={me.id} total={total} showTotal />
       </div>
+
+      <button className="btn-big whole-link" onClick={onViewAll}>
+        <span className="whole-link-txt">
+          <span>see the whole tab</span>
+          <span className="small">{wholeTabLine}</span>
+        </span>
+        <span aria-hidden="true">→</span>
+      </button>
 
       {err && <p className="warn" role="alert">{err}</p>}
 

@@ -79,11 +79,13 @@ Settling up freezes that person's claims (`done = true`). They can undo with "Ed
 
 ### 5. Settled up (guest)
 
-- "You're settled up." / "now send {payer} your share!!"
+- Right after settling, a short animation plays once: a ring draws and fills, the check draws in, "You're settled up.", then it fades to the settled screen (a quick fade when reduced motion is on).
+- One-line header: small ✓ + "You're settled up.", then "now send {payer} your share!!"
 - Card: amount, "Interac e-Transfer to {email}", buttons "Copy email" and "Copy $X"
 - "Your tab" breakdown: each item (with split tag), tax + tip, total
 - "Edit my items" link
 - Optional: "I've sent the e-Transfer" (marks `sent = true` so the payer sees it)
+- "See the whole tab" button, with "{n} items · ${outstanding} outstanding" (unclaimed items incl. their tax + tip), or "all claimed · X of Y settled up". It opens the claim screen read-only: heading is the bill name, "{payer} paid" under it; pinned "✓ settled up · $X" with "← my share", and "edit my items" below.
 
 ### 6. Finalize & track payment (payer)
 

@@ -14,6 +14,8 @@ export type BillTotals = {
   itemsTotalCents: number;
   claimedCents: number;
   unclaimedCents: number;
+  /** Unclaimed items plus their tax + tip: the part of the bill nobody has claimed yet. */
+  unclaimedTotalCents: number;
   unclaimedItemIds: string[];
   chargedCents: number;
 };
@@ -65,11 +67,14 @@ export function computeTotals(opts: {
     p.extrasCents = p.totalCents - p.itemsCents;
   }
 
+  // Everything not in someone's total, so shares + outstanding always add up to the amount charged.
+  const coveredCents = personIds.reduce((a, id) => a + per[id].totalCents, 0);
   return {
     per,
     itemsTotalCents,
     claimedCents,
     unclaimedCents: itemsTotalCents - claimedCents,
+    unclaimedTotalCents: unclaimedItemIds.length ? Math.max(0, chargedCents - coveredCents) : 0,
     unclaimedItemIds,
     chargedCents,
   };

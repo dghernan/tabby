@@ -36,6 +36,7 @@ describe("computeTotals", () => {
     expect(t.per.g.totalCents).toBe(1100);
     expect(t.unclaimedItemIds).toEqual(["b"]);
     expect(t.unclaimedCents).toBe(1000);
+    expect(t.unclaimedTotalCents).toBe(1100); // $10 item + its $1 of tax
   });
 
   it("ignores claims from people who no longer exist", () => {
@@ -106,3 +107,38 @@ describe("formatting", () => {
   });
 });
 
+
+describe("unclaimedTotalCents", () => {
+  it("is what's left of the bill after everyone's shares (the landing page's corner bistro)", () => {
+    // grace + cedrik share calamari, rebecca margherita, grace caesar, arman 2 IPAs, tiramisu unclaimed
+    const t = computeTotals({
+      items: [
+        { id: "calamari", priceCents: 1600, claimers: ["grace", "cedrik"] },
+        { id: "margherita", priceCents: 1900, claimers: ["rebecca"] },
+        { id: "caesar", priceCents: 1400, claimers: ["grace"] },
+        { id: "ipa", priceCents: 1800, claimers: ["arman"] },
+        { id: "tiramisu", priceCents: 900, claimers: [] },
+      ],
+      personIds: ["grace", "cedrik", "rebecca", "arman"],
+      taxCents: 988,
+      tipCents: 1368,
+      payerId: "grace",
+    });
+    expect(t.per.rebecca.totalCents).toBe(2489);
+    expect(t.unclaimedCents).toBe(900);
+    expect(t.unclaimedTotalCents).toBe(1179);
+    const shares = Object.values(t.per).reduce((a, p) => a + p.totalCents, 0);
+    expect(shares + t.unclaimedTotalCents).toBe(t.chargedCents);
+  });
+
+  it("is zero once everything is claimed", () => {
+    const t = computeTotals({
+      items: [{ id: "a", priceCents: 1000, claimers: ["g"] }],
+      personIds: ["p", "g"],
+      taxCents: 130,
+      tipCents: 0,
+      payerId: "p",
+    });
+    expect(t.unclaimedTotalCents).toBe(0);
+  });
+});
