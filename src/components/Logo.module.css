@@ -35,3 +35,14 @@
 .word { font-family: var(--font-caprasimo), serif; font-weight: 400; letter-spacing: -0.01em; }
 .rule { width: 0; height: 0.86em; border-left: 2px dashed #1b1a17; }
 .dollar { font-family: var(--font-special-elite), monospace; font-size: 0.46em; }
+
+/* The app mark: the favicon's design (pink square, cream folder tab, Caprasimo "t") at 44px, in CSS so it stays
+   sharp. Proportions follow src/lib/server/brandIcon.tsx scaled from 32 to 44. */
+.mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
+  border-radius: 10px; background: #f7c6d2; text-decoration: none; }
+.markFolder { position: relative; width: 33px; height: 30px; margin-top: 3px; }
+.markTab { position: absolute; top: 0; left: 0; width: 15px; height: 7px; background: #fbf6ec;
+  border: 2px solid #1b1a17; border-bottom: none; border-radius: 3px 3px 0 0; }
+.markBody { position: absolute; top: 5px; left: 0; width: 33px; height: 25px; background: #fbf6ec;
+  border: 2px solid #1b1a17; border-radius: 0 4px 4px 4px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-caprasimo), serif; font-size: 25px; line-height: 1; color: #1b1a17; padding-bottom: 3px; }

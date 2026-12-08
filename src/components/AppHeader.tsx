@@ -2,16 +2,16 @@
 import Link from "next/link";
 import { useSavedBillIds } from "@/lib/client/session";
 import { TabsIcon } from "./icons";
-import { Logo } from "./Logo";
+import { LogoMark } from "./Logo";
 
-// Top bar for the app screens: the logo (to the homepage) and an icon to every tab this device has
+// Top bar for the app screens: the "t" mark (to the homepage) and an icon to every tab this device has
 // started or joined, with a count. The icon only shows once there is at least one tab.
 export function AppHeader({ showTabs = true }: { showTabs?: boolean }) {
   const saved = useSavedBillIds();
   const count = saved ? saved.split(",").length : 0;
   return (
     <header className="topbar">
-      <Logo />
+      <LogoMark />
       {showTabs && count > 0 && (
         <Link href="/tabs" className="tabs-btn" aria-label={`your tabs (${count})`}>
           <TabsIcon />

@@ -20,3 +20,15 @@ export function Logo({ href = "/", size = "sm", className = "" }: { href?: strin
     <Link href={href} aria-label="Tabby home" className={cls}>{art}</Link>
   );
 }
+
+// The compact app mark ("t" in a folder tab), used in the app's top bar.
+export function LogoMark({ href = "/" }: { href?: string }) {
+  return (
+    <Link href={href} aria-label="Tabby home" className={s.mark}>
+      <span className={s.markFolder} aria-hidden="true">
+        <span className={s.markTab} />
+        <span className={s.markBody}>t</span>
+      </span>
+    </Link>
+  );
+}

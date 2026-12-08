@@ -11,7 +11,7 @@ Mockups: `design/mockups/ZineClaim.dc.html`, `ZineConfirm.dc.html`, `ZineSettled
 | Headlines (h1) | Barlow Condensed | 46px / 700, line-height 0.95 |
 | Sheet title (h2) | Barlow Condensed | 40–42px / 700 |
 | Big money figures | Barlow Condensed | 30px in summary cards; 44px for "you owe" |
-| Logo "tabby" | Caprasimo in a pink folder tab (`src/components/Logo.tsx`) | 22px in the app top bar, 28px on the landing page |
+| Logo | Landing page: "tabby" wordmark in a pink folder tab, 28px (`Logo`). App top bar: the "t" mark (pink square, cream folder tab, Caprasimo "t"), 44px (`LogoMark`), same design as the favicon | `src/components/Logo.tsx` |
 | Body, labels, buttons | Courier Prime | 16px body, 13–14px secondary; 700 for item names and buttons |
 
 Google Fonts: `Barlow+Condensed:wght@700` and `Courier+Prime:wght@400;700`.
